@@ -58,6 +58,8 @@ jobs:
         run: dotnet run --project rust/hotkey-poller-rs/reference/HotkeyPollerSmoke.csproj --configuration Release
       - name: Check the native eframe app for Windows
         run: cargo check --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Run Clippy for the native Windows app
+        run: cargo clippy --all-targets --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings
       - name: Build native Windows desktop app
         run: cargo build --release --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
       - name: Upload native Windows app

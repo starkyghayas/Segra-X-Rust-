@@ -1,4 +1,4 @@
-use crate::SettingsDocument;
+use crate::{PowerEvent, SettingsDocument};
 use eframe::egui::{self, Align, Color32, FontId, Layout, RichText, Stroke, Vec2};
 
 const SIDEBAR: Color32 = Color32::from_rgb(19, 39, 51);
@@ -64,10 +64,21 @@ impl Page {
     }
 }
 
+impl PowerEvent {
+    const fn status_text(self) -> &'static str {
+        match self {
+            Self::Suspend => "System suspend detected",
+            Self::Resume => "System resumed from sleep",
+        }
+    }
+}
+
 pub struct UiState {
     pub page: Page,
     pub settings: SettingsDocument,
     pub settings_error: Option<String>,
+    pub power_monitor_error: Option<String>,
+    pub last_power_event: Option<PowerEvent>,
 }
 
 impl Default for UiState {
@@ -82,24 +93,57 @@ impl UiState {
             page: Page::Replay,
             settings,
             settings_error: None,
+            power_monitor_error: None,
+            last_power_event: None,
         }
     }
 }
 
 pub struct SegraApp {
     state: UiState,
+    #[cfg(windows)]
+    power_monitor: Option<crate::platform::power::PowerMonitor>,
 }
 
 impl SegraApp {
     pub fn new(context: egui::Context) -> Self {
         configure_theme(&context);
+        #[cfg(windows)]
+        let (state, power_monitor) = {
+            let mut state = UiState::default();
+            let power_monitor = match crate::platform::power::PowerMonitor::start() {
+                Ok(monitor) => Some(monitor),
+                Err(error) => {
+                    state.power_monitor_error =
+                        Some(format!("Could not monitor system power: {error}"));
+                    None
+                }
+            };
+            (state, power_monitor)
+        };
+        #[cfg(not(windows))]
+        let state = UiState::default();
         Self {
-            state: UiState::default(),
+            state,
+            #[cfg(windows)]
+            power_monitor,
         }
     }
 }
 
 impl eframe::App for SegraApp {
+    fn logic(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(windows)]
+        if let Some(monitor) = &self.power_monitor {
+            while let Ok(event) = monitor.try_recv() {
+                self.state.last_power_event = Some(event);
+                context.request_repaint();
+            }
+        }
+        #[cfg(not(windows))]
+        let _ = context;
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         render_ui(ui, &mut self.state);
     }
@@ -215,14 +259,22 @@ fn draw_page(ui: &mut egui::Ui, state: &mut UiState) {
     ui.add_space(24.0);
 
     match state.page {
-        Page::Replay => draw_replay_page(ui),
+        Page::Replay => draw_replay_page(ui, state),
         Page::Clips | Page::Highlights | Page::Sessions => draw_library_page(ui, state.page),
         Page::Editor => draw_editor_page(ui),
         Page::Settings => draw_settings_page(ui, state),
     }
 }
 
-fn draw_replay_page(ui: &mut egui::Ui) {
+fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
+    if let Some(error) = &state.power_monitor_error {
+        warning_card(ui, error);
+        ui.add_space(14.0);
+    }
+    if let Some(event) = state.last_power_event {
+        ui.label(RichText::new(event.status_text()).size(12.0).color(MUTED));
+        ui.add_space(8.0);
+    }
     card(ui, |ui| {
         ui.horizontal(|ui| {
             ui.vertical(|ui| {

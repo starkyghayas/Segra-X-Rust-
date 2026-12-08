@@ -77,13 +77,13 @@ The hotkey state gate, local Rust FFI smoke, and Windows MSVC DLL smoke are gree
 
 ## Sixth milestone — native UI shell (in progress)
 
-The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. The UI explicitly labels capture/library/player service areas as not connected; this is a UI milestone, not a complete port.
+The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. Its Windows power callback reports suspend and automatic resume into the app loop. The UI explicitly labels capture/library/player service areas as not connected; this is a UI milestone, not a complete port.
 
-- App tests: 4 passed, including egui_kittest navigation and settings interaction.
-- `cargo fmt --check` and Clippy with warnings denied passed.
-- `cargo check --target x86_64-pc-windows-msvc` passed on this Linux host.
+- App tests: 7 passed, covering power event mapping, egui_kittest navigation, and settings interaction.
+- `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc`.
+- `cargo check --target x86_64-pc-windows-msvc` passed on this Linux host, including the system power callback.
 - Full `rust/gate.sh` passed with all five Rust Anything crates, hotkey FFI smoke, and app checks.
 - The optimized Linux desktop binary built at `rust/app/target/release/segra-native`.
-- GitHub Actions is configured to build and upload release artifacts for both Linux x64 and Windows x64; the Windows target check passed locally.
+- GitHub Actions run `48017323976` passed and uploaded release artifacts for Linux x64 and Windows x64.
 
-Backend service migration, OBS/libmpv integration, the actual Windows window/media smoke, packaging, signed broker/certificate fixtures, and final `rust-anything obligations --check` plus `app lift` remain open.
+Rust Anything reports no public exports for the C# callback-only power-monitor unit, so it cannot bridge that file; its native callback implementation is directly tested and Windows-target checked. The actual Windows suspend/resume runtime and OBS pause/resume actions remain open. Backend migration, OBS/libmpv integration, native window/media smoke, packaging, signed broker/certificate fixtures, and final `rust-anything obligations --check` plus `app lift` also remain open.

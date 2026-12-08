@@ -128,18 +128,21 @@ Keep this checkpoint partial until real Windows Authenticode fixtures verify uns
 
 ## Sixth milestone — native UI shell
 
-The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. The libobs, libmpv, Windows platform, and feature services are not connected yet, so the app clearly shows unavailable service states.
+The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. A `cfg(windows)` system power callback delivers suspend and automatic-resume events to the Rust app loop. The OBS pause/resume actions and the libobs, libmpv, remaining Windows platform, and feature services are not connected yet, so the app clearly shows unavailable service states.
 
 | Check | Result |
 | --- | --- |
 | Linux build | `cargo build --release` passed; native binary built at `rust/app/target/release/segra-native` |
-| App tests | 4 passed, including egui_kittest navigation and settings interaction |
-| Local lint | `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` passed |
-| Windows target | `cargo check --target x86_64-pc-windows-msvc` passed on this host |
+| App tests | 7 passed, including power-event mapping, egui_kittest navigation, and settings interaction |
+| Local lint | `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc` |
+| Windows target | `cargo check --target x86_64-pc-windows-msvc` passed on this host, including the native power callback binding |
 | Full local gate | `rust/gate.sh` passed all five Rust Anything gates, the broker FFI smoke, and native app checks |
+| Previous GitHub build | run `48017323976` passed and uploaded Linux x64 and Windows x64 native app artifacts |
 | Windows UI/media runtime | still pending; target check does not launch a window or test capture/playback |
 
 The native app gate is `cargo fmt`, Clippy with warnings denied, Cargo tests, and egui_kittest navigation/settings interaction tests. GitHub Actions now builds release Linux and Windows x64 app binaries and uploads each as a workflow artifact; the Windows job also retains the broker DLL smoke. Do not call this feature-complete or switch the installer until the capture, media, platform, packaging, and Windows integration gates are ported.
+
+Rust Anything's analyzer reports no public exports for the C# callback-only `Backend/Windows/Power/` unit, so the bridge command cannot scaffold it. Its native equivalent is implemented directly in `rust/app/src/platform/power.rs` and covered by event-mapping tests plus an MSVC target check. It remains partial until a Windows runtime receives suspend and automatic-resume notifications and the Rust OBS service applies the corresponding pause/resume behavior.
 
 ## Unit inventory
 
@@ -184,7 +187,7 @@ Backend units from rust-anything analyze --whole-app:
 | Backend/Windows/Display/ | 1 | open |
 | Backend/Windows/Input/ | 1 | open |
 | Backend/Windows/Input/HotkeyBroker/ | 1 | open |
-| Backend/Windows/Power/ | 1 | open |
+| Backend/Windows/Power/ | 1 | partial: Rust callback compiles for MSVC and maps suspend/resume events; Windows runtime notification and OBS pause/resume actions pending |
 | Backend/Windows/Storage/ | 1 | open |
 | Backend/Windows/Watchers/ | 0 | open |
 | Backend/Windows/WebView2/ | 0 | open |
