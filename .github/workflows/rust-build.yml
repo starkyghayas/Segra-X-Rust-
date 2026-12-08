@@ -28,7 +28,13 @@ jobs:
           dotnet-version: 10.0.x
       - name: Install Rust Anything
         run: npm install --global rust-anything@5.2.0
+      - name: Install libmpv runtime for the playback smoke gate
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libmpv2
       - name: Run all unit gates
+        env:
+          SEGRA_MPV_RUNTIME_SMOKE: "1"
         run: bash rust/gate.sh
       - name: Check Windows Authenticode code
         run: cargo clippy --all-targets --target x86_64-pc-windows-gnu --manifest-path rust/authenticode-rs/Cargo.toml -- -D warnings

@@ -77,7 +77,7 @@ The hotkey state gate, local Rust FFI smoke, and Windows MSVC DLL smoke are gree
 
 ## Sixth milestone — native UI shell (in progress)
 
-The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. Its Windows power callback reports suspend and automatic resume into the app loop. A read-only media scanner fills the library pages from existing Segra metadata; capture controls, metadata mutations, and playback are still disconnected.
+The user selected eframe/egui. A new `rust/app` crate provides the native window, six-page navigation, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. Its Windows power callback reports suspend and automatic resume into the app loop. A read-only media scanner fills the library pages from existing Segra metadata. The following milestones have since added native media playback controls; OBS capture, metadata mutation, thumbnails, and video rendering are still disconnected.
 
 - App tests: 10 passed, covering power events, egui_kittest navigation and clip listing, settings interaction, media metadata loading, and legacy path normalization.
 - `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc`.
@@ -98,6 +98,12 @@ The latest full `rust/gate.sh` run passed all six Rust Anything units, the broke
 
 ## Eighth checkpoint — read-only media library
 
-`rust/app/src/media_library.rs` reads metadata for Sessions, Replay Buffers, Clips, and Highlights from the configured cache folder on a background thread. It handles the original C# PascalCase metadata and frontend camelCase payloads, normalizes Windows-style paths, ignores hidden files, malformed JSON, and metadata whose video is missing, and sorts entries by creation time. Clips, Highlights, and Sessions pages now list existing media, and Replay Buffer shows saved replay activity. The scanner is read-only; player, editing, thumbnails, search, and metadata mutation remain open.
+`rust/app/src/media_library.rs` reads metadata for Sessions, Replay Buffers, Clips, and Highlights from the configured cache folder on a background thread. It handles the original C# PascalCase metadata and frontend camelCase payloads, normalizes Windows-style paths, ignores hidden files, malformed JSON, and metadata whose video is missing, and sorts entries by creation time. Clips, Highlights, and Sessions pages now list existing media, and Replay Buffer shows saved replay activity. The scanner is read-only; metadata mutation, thumbnails, search, and timeline editing remain open.
 
-The media service and egui clip listing have regression coverage. The app now has 10 passing tests, and the full local `rust/gate.sh` rerun is green after this feature change. The last pushed build passed on both Windows and Linux; this media update will get a fresh Actions build on push.
+The media service and egui clip listing have regression coverage. The app then had 10 passing tests, and the full local `rust/gate.sh` rerun was green after that feature change. The last pushed build passed on both Windows and Linux.
+
+## Ninth checkpoint — libmpv audio playback prototype
+
+`rust/app/src/playback.rs` dynamically loads libmpv API 2.x without requiring mpv headers at build time, validates the API version and symbols, confines the player to a worker thread, and reports missing runtime libraries through the native UI. The editor can select a saved clip, highlight, replay buffer, or session and issue load, pause, stop, seek, and speed commands. It builds synchronized `lavfi-complex` audio graphs with per-track gain and mute controls; the current controls default to mpv audio stream IDs 1 and 2.
+
+The playback service uses a null video output in this prototype. It does not yet render video in egui, enumerate track IDs from media, or bundle redistributable libmpv builds. Those remain integration and packaging gates; live multi-track graph changes still need validation against representative recordings. The local app gate covers three graph-builder cases and an egui accessibility check for the playback and track controls. The Linux GitHub workflow installs `libmpv2` and requires the real runtime smoke test (WAV load with a spaced path, seek, speed, pause, and resume); Windows builds remain runtime-library independent.

@@ -1,4 +1,7 @@
-use crate::{MediaItem, MediaKind, MediaLibrary, PowerEvent, SettingsDocument};
+use crate::{
+    AudioMixTrack, MediaItem, MediaKind, MediaLibrary, PlaybackService, PowerEvent,
+    SettingsDocument, audio_mix_graph,
+};
 use eframe::egui::{self, Align, Color32, FontId, Layout, RichText, Stroke, Vec2};
 use std::sync::mpsc::{self, Receiver};
 
@@ -82,6 +85,30 @@ pub struct UiState {
     pub settings_error: Option<String>,
     pub power_monitor_error: Option<String>,
     pub last_power_event: Option<PowerEvent>,
+    playback: PlaybackService,
+    editor: EditorState,
+}
+
+struct EditorState {
+    selected_file: Option<std::path::PathBuf>,
+    seek_position: f64,
+    speed: f64,
+    audio_tracks: Vec<AudioMixTrack>,
+    seeking: bool,
+    mix_error: Option<String>,
+}
+
+impl Default for EditorState {
+    fn default() -> Self {
+        Self {
+            selected_file: None,
+            seek_position: 0.0,
+            speed: 1.0,
+            audio_tracks: vec![AudioMixTrack::new(1), AudioMixTrack::new(2)],
+            seeking: false,
+            mix_error: None,
+        }
+    }
 }
 
 impl Default for UiState {
@@ -117,12 +144,24 @@ impl UiState {
             settings_error: None,
             power_monitor_error: None,
             last_power_event: None,
+            playback: PlaybackService::default(),
+            editor: EditorState::default(),
         }
     }
 
     fn finish_library_load(&mut self, media_library: MediaLibrary) {
         self.media_library = media_library;
         self.library_loading = false;
+    }
+
+    fn sync_playback(&mut self) {
+        if !self.editor.seeking {
+            self.editor.seek_position = self.playback.snapshot().position_seconds;
+        }
+    }
+
+    fn set_repaint_context(&mut self, context: egui::Context) {
+        self.playback.set_repaint_context(context);
     }
 }
 
@@ -138,10 +177,13 @@ impl SegraApp {
         configure_theme(&context);
         let settings = SettingsDocument::load();
         let scan_settings = settings.clone();
-        let state = UiState::loading(settings);
+        let mut state = UiState::loading(settings);
+        state.set_repaint_context(context.clone());
         let (sender, media_loader) = mpsc::channel();
+        let repaint_context = context.clone();
         std::thread::spawn(move || {
             let _ = sender.send(MediaLibrary::load(&scan_settings));
+            repaint_context.request_repaint();
         });
 
         #[cfg(windows)]
@@ -174,6 +216,7 @@ impl eframe::App for SegraApp {
             self.state.finish_library_load(media_library);
             context.request_repaint();
         }
+        self.state.sync_playback();
         #[cfg(windows)]
         if let Some(monitor) = &self.power_monitor {
             while let Ok(event) = monitor.try_recv() {
@@ -302,7 +345,7 @@ fn draw_page(ui: &mut egui::Ui, state: &mut UiState) {
         Page::Clips | Page::Highlights | Page::Sessions => {
             draw_library_page(ui, state.page, &state.media_library, state.library_loading)
         }
-        Page::Editor => draw_editor_page(ui),
+        Page::Editor => draw_editor_page(ui, state),
         Page::Settings => draw_settings_page(ui, state),
     }
 }
@@ -493,19 +536,104 @@ fn draw_media_item(ui: &mut egui::Ui, item: &MediaItem) {
     });
 }
 
-fn draw_editor_page(ui: &mut egui::Ui) {
+fn draw_editor_page(ui: &mut egui::Ui, state: &mut UiState) {
+    let items = [
+        MediaKind::Clip,
+        MediaKind::Highlight,
+        MediaKind::Session,
+        MediaKind::Buffer,
+    ]
+    .into_iter()
+    .flat_map(|kind| state.media_library.items(kind).cloned())
+    .collect::<Vec<_>>();
+    let snapshot = state.playback.snapshot();
+    let selected_label = state
+        .editor
+        .selected_file
+        .as_ref()
+        .and_then(|path| items.iter().find(|item| &item.file_path == path))
+        .map(|item| item.title.as_str())
+        .unwrap_or("Choose a saved recording");
+
     card(ui, |ui| {
         ui.horizontal(|ui| {
             ui.label(
-                RichText::new("Preview")
+                RichText::new("Playback")
                     .size(15.0)
                     .strong()
                     .color(Color32::WHITE),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                status_pill(ui, "No media selected")
+                status_pill(
+                    ui,
+                    if snapshot.loaded_file.is_some() {
+                        if snapshot.paused { "Paused" } else { "Playing" }
+                    } else {
+                        "No media loaded"
+                    },
+                )
             });
         });
+        ui.add_space(10.0);
+        ui.horizontal(|ui| {
+            egui::ComboBox::from_label("Saved media")
+                .selected_text(selected_label)
+                .width(ui.available_width().min(440.0))
+                .show_ui(ui, |ui| {
+                    for item in &items {
+                        let title = if item.title.is_empty() {
+                            item.file_name.clone()
+                        } else {
+                            item.title.clone()
+                        };
+                        ui.selectable_value(
+                            &mut state.editor.selected_file,
+                            Some(item.file_path.clone()),
+                            format!("{} · {}", title, item.game),
+                        );
+                    }
+                });
+
+            let same_file = snapshot.loaded_file.as_ref() == state.editor.selected_file.as_ref();
+            let action = if same_file {
+                if snapshot.paused { "Play" } else { "Pause" }
+            } else {
+                "Load and play"
+            };
+            if ui
+                .add_enabled(
+                    state.editor.selected_file.is_some(),
+                    egui::Button::new(action),
+                )
+                .clicked()
+            {
+                if same_file {
+                    state.playback.toggle_pause();
+                } else if let Some(path) = &state.editor.selected_file {
+                    state.playback.set_mix(state.editor.audio_tracks.clone());
+                    state.playback.load(path.clone());
+                }
+            }
+            if ui
+                .add_enabled(snapshot.loaded_file.is_some(), egui::Button::new("Stop"))
+                .clicked()
+            {
+                state.playback.stop();
+            }
+        });
+        if items.is_empty() {
+            ui.label(
+                RichText::new("Add a recording to Segra's library before opening it here.")
+                    .size(11.0)
+                    .color(MUTED),
+            );
+        } else if selected_label == "Choose a saved recording" {
+            ui.label(
+                RichText::new("Choose a clip, highlight, replay buffer, or full session.")
+                    .size(11.0)
+                    .color(MUTED),
+            );
+        }
         ui.add_space(16.0);
         let preview = ui.available_size_before_wrap().x.min(760.0);
         let preview_rect = ui.allocate_space(Vec2::new(preview, preview * 0.42)).1;
@@ -514,22 +642,131 @@ fn draw_editor_page(ui: &mut egui::Ui) {
         ui.painter().text(
             preview_rect.center(),
             egui::Align2::CENTER_CENTER,
-            "Select a recording to edit",
+            "libmpv audio preview · video render interop pending",
             FontId::proportional(15.0),
             MUTED,
         );
         ui.add_space(18.0);
-        section_title(ui, "Timeline");
+        section_title(
+            ui,
+            state
+                .editor
+                .selected_file
+                .as_ref()
+                .and_then(|path| path.file_name())
+                .and_then(|name| name.to_str())
+                .unwrap_or("Timeline"),
+        );
         ui.add_space(10.0);
-        draw_timeline_placeholder(ui);
+        draw_timeline(ui, &state.editor.audio_tracks, &snapshot);
+        ui.add_space(8.0);
+        let duration = snapshot.duration_seconds.max(1.0);
+        state.editor.seek_position = state.editor.seek_position.clamp(0.0, duration);
+        let seek = ui.add_enabled(
+            snapshot.loaded_file.is_some(),
+            egui::Slider::new(&mut state.editor.seek_position, 0.0..=duration)
+                .show_value(false)
+                .text("Position"),
+        );
+        if seek.dragged() {
+            state.editor.seeking = true;
+        } else if seek.changed() || state.editor.seeking {
+            state.editor.seeking = false;
+            state.playback.seek(state.editor.seek_position);
+        }
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(format_time(snapshot.position_seconds))
+                    .size(11.0)
+                    .color(MUTED),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.label(
+                    RichText::new(format_time(snapshot.duration_seconds))
+                        .size(11.0)
+                        .color(MUTED),
+                );
+            });
+        });
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Playback speed").size(11.0).color(MUTED));
+            let speed = ui.add_enabled(
+                snapshot.loaded_file.is_some(),
+                egui::Slider::new(&mut state.editor.speed, 0.25..=4.0)
+                    .step_by(0.05)
+                    .text("Playback speed")
+                    .suffix("×"),
+            );
+            if speed.changed() && snapshot.loaded_file.is_some() {
+                state.playback.set_speed(state.editor.speed);
+            }
+        });
+
+        ui.add_space(14.0);
+        section_title(ui, "Synchronized audio tracks");
+        ui.label(
+            RichText::new("Match these IDs to the recording's audio streams. Gain is linear and each lane can be muted.")
+                .size(11.0)
+                .color(MUTED),
+        );
+        let mut mix_changed = false;
+        for (index, track) in state.editor.audio_tracks.iter_mut().enumerate() {
+            ui.horizontal(|ui| {
+                mix_changed |= ui
+                    .add(
+                        egui::DragValue::new(&mut track.id)
+                            .range(1..=64)
+                            .prefix(format!("Audio track {} ID: ", index + 1)),
+                    )
+                    .changed();
+                mix_changed |= ui.checkbox(&mut track.muted, "Muted").changed();
+                mix_changed |= ui
+                    .add(
+                        egui::Slider::new(&mut track.volume, 0.0..=2.0)
+                            .step_by(0.05)
+                            .text(format!("Audio track {} gain", index + 1)),
+                    )
+                    .changed();
+            });
+        }
+        if mix_changed {
+            if let Err(error) = audio_mix_graph(&state.editor.audio_tracks) {
+                state.editor.mix_error = Some(error.to_string());
+            } else {
+                state.editor.mix_error = None;
+            }
+        }
+        if ui
+            .add_enabled(
+                snapshot.loaded_file.is_some(),
+                egui::Button::new("Apply audio mix"),
+            )
+            .clicked()
+        {
+            state.playback.set_mix(state.editor.audio_tracks.clone());
+        }
+        if let Some(error) = &state.editor.mix_error {
+            ui.add_space(6.0);
+            warning_card(ui, error);
+        }
+        ui.label(
+            RichText::new("libmpv supplies native audio decoding; video is muted in this prototype until its renderer is attached to the egui surface.")
+                .size(11.0)
+                .color(MUTED),
+        );
+        if let Some(error) = &snapshot.error {
+            ui.add_space(8.0);
+            warning_card(ui, error);
+        }
     });
-    ui.add_space(16.0);
-    ui.label(RichText::new("Editor controls stay disabled until media playback and the synchronized audio-track graph are integrated.").size(12.0).color(MUTED));
 }
 
-fn draw_timeline_placeholder(ui: &mut egui::Ui) {
-    let (rect, _) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 104.0), egui::Sense::hover());
+fn draw_timeline(ui: &mut egui::Ui, tracks: &[AudioMixTrack], playback: &crate::PlaybackSnapshot) {
+    let height = 48.0 + tracks.len() as f32 * 29.0;
+    let (rect, _) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width(), height),
+        egui::Sense::hover(),
+    );
     let painter = ui.painter();
     let ruler = egui::Rect::from_min_size(rect.min, Vec2::new(rect.width(), 26.0));
     painter.rect_filled(ruler, 5.0, Color32::from_rgb(18, 31, 42));
@@ -545,26 +782,54 @@ fn draw_timeline_placeholder(ui: &mut egui::Ui) {
         painter.text(
             egui::pos2(x + 3.0, ruler.top() + 2.0),
             egui::Align2::LEFT_TOP,
-            format!("{}s", tick * 5),
+            format_time(playback.duration_seconds * tick as f64 / 10.0),
             FontId::proportional(9.0),
             MUTED,
         );
     }
-    for (row, label) in ["Video", "Audio"].into_iter().enumerate() {
-        let y = ruler.bottom() + 8.0 + row as f32 * 32.0;
+    for (row, label) in std::iter::once("Video".to_owned())
+        .chain(tracks.iter().map(|track| format!("Audio {}", track.id)))
+        .enumerate()
+    {
+        let y = ruler.bottom() + 8.0 + row as f32 * 29.0;
         painter.text(
-            egui::pos2(rect.left(), y + 8.0),
+            egui::pos2(rect.left(), y + 7.0),
             egui::Align2::LEFT_CENTER,
             label,
             FontId::proportional(10.0),
             MUTED,
         );
         let lane = egui::Rect::from_min_size(
-            egui::pos2(rect.left() + 54.0, y),
-            Vec2::new(rect.width() - 54.0, 24.0),
+            egui::pos2(rect.left() + 64.0, y),
+            Vec2::new((rect.width() - 64.0).max(1.0), 22.0),
         );
         painter.rect_filled(lane, 4.0, Color32::from_rgb(28, 45, 58));
+        painter.rect_filled(
+            egui::Rect::from_min_size(lane.min, Vec2::new(lane.width(), lane.height())),
+            4.0,
+            if row == 0 {
+                Color32::from_rgb(43, 89, 112)
+            } else {
+                Color32::from_rgb(39, 73, 91)
+            },
+        );
     }
+    if playback.duration_seconds > 0.0 {
+        let progress = (playback.position_seconds / playback.duration_seconds).clamp(0.0, 1.0);
+        let x = egui::lerp(rect.left()..=rect.right(), progress as f32);
+        painter.line_segment(
+            [egui::pos2(x, rect.top()), egui::pos2(x, rect.bottom())],
+            Stroke::new(2.0, ACCENT),
+        );
+    }
+}
+
+fn format_time(seconds: f64) -> String {
+    if !seconds.is_finite() || seconds < 0.0 {
+        return "0:00".to_owned();
+    }
+    let whole = seconds.floor() as u64;
+    format!("{}:{:02}", whole / 60, whole % 60)
 }
 
 fn draw_settings_page(ui: &mut egui::Ui, state: &mut UiState) {
@@ -696,6 +961,23 @@ mod tests {
         harness.get_by_label("Video editor").click();
         harness.run();
         assert_eq!(harness.state().page, Page::Editor);
+    }
+
+    #[test]
+    fn editor_exposes_accessible_playback_and_track_controls() {
+        let state = UiState {
+            page: Page::Editor,
+            ..UiState::default()
+        };
+        let harness = Harness::new_ui_state(render_ui, state);
+        harness.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Saved media");
+        harness.get_by_role_and_label(egui::accesskit::Role::Slider, "Position");
+        harness.get_by_role_and_label(egui::accesskit::Role::Slider, "Playback speed");
+        harness.get_by_role_and_label(egui::accesskit::Role::SpinButton, "Audio track 1 ID:");
+        harness.get_by_role_and_label(egui::accesskit::Role::Slider, "Audio track 1 gain");
+        harness.get_by_role_and_label(egui::accesskit::Role::SpinButton, "Audio track 2 ID:");
+        harness.get_by_role_and_label(egui::accesskit::Role::Slider, "Audio track 2 gain");
+        harness.get_by_role_and_label(egui::accesskit::Role::Button, "Apply audio mix");
     }
 
     #[test]

@@ -128,7 +128,7 @@ Keep this checkpoint partial until real Windows Authenticode fixtures verify uns
 
 ## Sixth milestone — native UI shell
 
-The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. A `cfg(windows)` system power callback delivers suspend and automatic-resume events to the Rust app loop. The read-only media scan now fills the library pages from existing Segra metadata; OBS capture actions, metadata mutations, playback, libobs, libmpv, and the remaining Windows services are still disconnected.
+The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. A `cfg(windows)` system power callback delivers suspend and automatic-resume events to the Rust app loop. The read-only media scan fills the library pages, and the editor has a runtime-loaded libmpv audio-only playback prototype with native transport and mix controls. OBS capture actions, metadata mutations, video rendering, packaged libmpv runtimes, and the remaining Windows services are still disconnected.
 
 | Check | Result |
 | --- | --- |
@@ -243,7 +243,7 @@ Frontend units from a separate TypeScript analysis. The analyzer's keep state is
 ## Open risks
 
 - libobs-wrapper was built against OBS 32.1 while the current Segra runtime is 32.2.2. Prove the API/ABI and plugin match before adoption; add only reviewed FFI calls that are missing.
-- libmpv is approved for a prototype. Its multi-track graph controls and rendering interop with eframe remain a gate; any switch to GStreamer returns to the user.
+- libmpv is approved and has an audio-only eframe editor prototype with a Linux runtime smoke test in CI. Representative media, live multi-track mixing, embedded video rendering, and redistributable runtime packaging remain gates; any switch to GStreamer returns to the user.
 - A Windows runner is required for the native app and hardware-specific gates. This Linux host can cross-build the original Windows target but cannot execute it.
 - No original tests or recorded cases exist. Unit behavior must be recorded before each port; application obligations remain open until a case exercises them or the user makes a recorded decision.
 - Windows release packaging uses Velopack/vpk and SignPath; preserve the package identity, feeds, and signed UIAccess broker.
