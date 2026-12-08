@@ -13,7 +13,10 @@ type AddModulePath = unsafe extern "C" fn(*const c_char, *const c_char);
 type AddDataPath = unsafe extern "C" fn(*const c_char);
 type LoadAllModules = unsafe extern "C" fn();
 
-const EXPECTED_OBS_VERSION: &str = "32.2.2";
+// Segra's pinned archive is built from the OBS 32.2.2 ABI and reports a
+// product-specific suffix. Accept only that exact compatibility label or the
+// upstream label; a changed minor/major version still needs an ABI review.
+const SUPPORTED_OBS_VERSIONS: [&str; 2] = ["32.2.2", "32.2.2-segra"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum ObsRuntimeStatus {
@@ -202,10 +205,11 @@ impl ObsRuntime {
         let version = unsafe { CStr::from_ptr(version_ptr) }
             .to_string_lossy()
             .into_owned();
-        if version != EXPECTED_OBS_VERSION {
+        if !SUPPORTED_OBS_VERSIONS.contains(&version.as_str()) {
             unsafe { shutdown() };
             return Err(format!(
-                "expected OBS {EXPECTED_OBS_VERSION}, found {version}; refusing an unverified ABI/runtime"
+                "expected OBS {}, found {version}; refusing an unverified ABI/runtime",
+                SUPPORTED_OBS_VERSIONS.join(" or OBS ")
             ));
         }
 
@@ -324,7 +328,7 @@ mod tests {
     #[test]
     fn status_does_not_claim_capture_when_only_libobs_is_loaded() {
         let status = ObsRuntimeStatus::Initialized {
-            version: EXPECTED_OBS_VERSION.to_owned(),
+            version: "32.2.2-segra".to_owned(),
         };
         assert!(status.is_initialized());
         assert!(
@@ -332,6 +336,15 @@ mod tests {
                 .message()
                 .contains("capture graph setup is still pending")
         );
+    }
+
+    #[test]
+    fn accepts_only_the_pinned_upstream_or_segra_obs_build() {
+        assert!(SUPPORTED_OBS_VERSIONS.contains(&"32.2.2"));
+        assert!(SUPPORTED_OBS_VERSIONS.contains(&"32.2.2-segra"));
+        assert!(!SUPPORTED_OBS_VERSIONS.contains(&"32.2.2-segra2"));
+        assert!(!SUPPORTED_OBS_VERSIONS.contains(&"32.3.0"));
+        assert!(!SUPPORTED_OBS_VERSIONS.contains(&"33.0.0"));
     }
 
     #[test]
