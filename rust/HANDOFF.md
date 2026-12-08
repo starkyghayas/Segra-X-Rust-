@@ -134,4 +134,15 @@ The native Settings page now exposes the existing global `recordingMode`, `repla
 - `cargo fmt` and all 27 native app tests passed, including settings persistence with unknown keys and accessible recording/replay controls.
 - The focused UI test checks the native combo box, sliders, and buffer toggle. Settings persistence is tested separately through the settings document API.
 - Full `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed hotkey broker smoke, native formatting/Clippy, and 27 app tests.
-- The previous pushed OBS idle-canvas checkpoint passed GitHub Actions run `48044920834` on Windows and Linux. This in-progress settings checkpoint still needs Windows-target validation, push, and its own CI run.
+- The native recording-preferences checkpoint was pushed as `6c4695c` and passed GitHub Actions run `48046840552` on Windows and Linux. Both desktop artifacts uploaded.
+
+## Thirteenth checkpoint — manual Windows session capture (in progress)
+
+The native replay page now has a Windows-only start/stop path for a manual desktop session. It queries the primary display device and resolution, configures OBS video from Segra's existing resolution/frame-rate/rate-control/bitrate settings, creates a `monitor_capture` scene, adds a default WASAPI desktop-audio source when OBS can create it, starts x264/AAC through the `ffmpeg_muxer` MP4 output, and writes metadata under `cacheFolder/metadata/Full Sessions` using the existing Segra field names. The native library reloads after the session is finalized. OBS remains on its worker thread for the entire lifecycle.
+
+The controls obey part of `recordingMode`: `Session` starts a manual session; `Hybrid` starts its session half and explicitly reports that replay-buffer output is still pending; `Buffer` does not start a session. Existing duration/size/always-on/clear-after-save preferences still do not drive a replay output. The first native recorder uses x264 rather than the saved hardware codec, captures only the primary display and default desktop audio, and supports Windows only. Game/window capture, selected input/output devices and per-device volume/routing, replay buffer saving, HDR, separate tracks, storage thresholds/cleanup, thumbnails, and update integrations remain open.
+
+- `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed broker smoke, formatting/Clippy, and 31 native app tests, including recording resolution rules, RFC3339 timestamps, Segra session metadata, and restart-after-save behavior.
+- `cargo check` and Clippy with warnings denied passed for the Windows MSVC target on the current tree.
+- The full gate and Windows compile checks are green. The runtime symbol smoke, push, and CI for this capture checkpoint remain pending.
+- Recording start/stop has not been exercised on a real Windows display or audio device in this environment. A passing package build will not establish capture behavior.

@@ -86,6 +86,7 @@ pub struct UiState {
     pub power_monitor_error: Option<String>,
     pub last_power_event: Option<PowerEvent>,
     pub obs_runtime: ObsRuntimeService,
+    last_saved_session_path: Option<std::path::PathBuf>,
     replay_buffer_duration_draft: i64,
     replay_buffer_max_size_draft: i64,
     playback: PlaybackService,
@@ -155,6 +156,7 @@ impl UiState {
             power_monitor_error: None,
             last_power_event: None,
             obs_runtime: ObsRuntimeService::default(),
+            last_saved_session_path: None,
             replay_buffer_duration_draft,
             replay_buffer_max_size_draft,
             playback: PlaybackService::default(),
@@ -242,6 +244,13 @@ impl eframe::App for SegraApp {
     fn logic(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         if let Ok(media_library) = self.media_loader.try_recv() {
             self.state.finish_library_load(media_library);
+            context.request_repaint();
+        }
+        if let ObsRuntimeStatus::SessionSaved { path, .. } = self.state.obs_runtime.status()
+            && self.state.last_saved_session_path.as_ref() != Some(&path)
+        {
+            self.state.media_library = MediaLibrary::load(&self.state.settings);
+            self.state.last_saved_session_path = Some(path);
             context.request_repaint();
         }
         self.state.sync_playback();
@@ -410,12 +419,26 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
                 ui.label(RichText::new(obs_status.message()).color(MUTED));
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let pill = if matches!(&obs_status, ObsRuntimeStatus::CanvasReady { .. }) {
-                    "Idle canvas ready"
+                let pill = if matches!(
+                    &obs_status,
+                    ObsRuntimeStatus::CanvasReady { .. } | ObsRuntimeStatus::SessionSaved { .. }
+                ) {
+                    "Desktop capture ready"
+                } else if matches!(
+                    &obs_status,
+                    ObsRuntimeStatus::Recording { .. }
+                        | ObsRuntimeStatus::RecordingStopFailed { .. }
+                ) {
+                    "Recording"
                 } else if obs_status.is_initialized() {
                     "OBS runtime loaded"
-                } else if matches!(&obs_status, ObsRuntimeStatus::Starting) {
+                } else if matches!(
+                    &obs_status,
+                    ObsRuntimeStatus::Starting | ObsRuntimeStatus::StartingRecording { .. }
+                ) {
                     "Starting OBS"
+                } else if matches!(&obs_status, ObsRuntimeStatus::StoppingRecording { .. }) {
+                    "Saving session"
                 } else {
                     "OBS unavailable"
                 };
@@ -429,12 +452,15 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.label(RichText::new("REC").size(26.0).strong().color(ACCENT));
             ui.add_space(6.0);
             ui.label(
-                RichText::new(if matches!(&obs_status, ObsRuntimeStatus::CanvasReady { .. }) {
-                    "OBS idle canvas is ready"
-                } else if obs_status.is_initialized() {
-                    "OBS runtime is ready"
-                } else {
-                    "OBS capture runtime"
+                RichText::new(match &obs_status {
+                    ObsRuntimeStatus::Recording { .. }
+                    | ObsRuntimeStatus::RecordingStopFailed { .. } => "Session recording",
+                    ObsRuntimeStatus::SessionSaved { .. } => "Session saved",
+                    ObsRuntimeStatus::CanvasReady { .. } => "Desktop capture is ready",
+                    ObsRuntimeStatus::StartingRecording { .. } => "Starting desktop capture",
+                    ObsRuntimeStatus::StoppingRecording { .. } => "Finalizing the session file",
+                    _ if obs_status.is_initialized() => "OBS runtime is ready",
+                    _ => "OBS capture runtime",
                 })
                     .size(15.0)
                     .strong()
@@ -443,7 +469,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.add_space(4.0);
             ui.label(
                 RichText::new(
-                    "The native app now initializes Segra's 64×36, 2 FPS OBS idle canvas and 44.1 kHz stereo audio. Capture sources, recording outputs, and replay-buffer controls are still in progress.",
+                    "Windows manual session capture uses the primary display, your saved resolution and frame rate, default desktop audio when OBS exposes it, and an MP4 output. Replay-buffer output, game/window sources, selected devices, and hardware encoders are still in progress.",
                 )
                 .color(MUTED),
             );
@@ -455,6 +481,37 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
         ) && ui.button("Retry OBS startup").clicked()
         {
             state.obs_runtime.initialize_capture();
+        }
+        #[cfg(windows)]
+        match &obs_status {
+            ObsRuntimeStatus::CanvasReady { .. } | ObsRuntimeStatus::SessionSaved { .. } => {
+                let mode = state
+                    .settings
+                    .string_value("recordingMode")
+                    .unwrap_or("Hybrid");
+                if mode == "Buffer" {
+                    ui.label(RichText::new("Replay-buffer mode is selected. Native replay-buffer output is still in progress; switch to Session or Hybrid to start a manual session.").color(MUTED));
+                } else {
+                    if ui.button("Start session recording").clicked() {
+                        state.obs_runtime.start_manual_session(&state.settings);
+                    }
+                    if mode == "Hybrid" {
+                        ui.label(RichText::new("Hybrid mode currently starts the session recording only; its replay buffer is still in progress.").color(MUTED));
+                    }
+                }
+            }
+            _ => {}
+        }
+        if matches!(
+            &obs_status,
+            ObsRuntimeStatus::Recording { .. } | ObsRuntimeStatus::RecordingStopFailed { .. }
+        ) && ui.button("Stop session recording").clicked()
+        {
+            state.obs_runtime.stop_manual_session();
+        }
+        #[cfg(not(windows))]
+        if obs_status.is_initialized() {
+            ui.label(RichText::new("Manual desktop recording is currently implemented on Windows; Linux capture remains open.").color(MUTED));
         }
     });
     ui.add_space(18.0);
@@ -1139,7 +1196,7 @@ mod tests {
         let harness = Harness::new_ui_state(render_ui, UiState::default());
         harness.get_by_label("OBS runtime has not been started");
         harness.get_by_label("Retry OBS startup");
-        harness.get_by_label("The native app now initializes Segra's 64×36, 2 FPS OBS idle canvas and 44.1 kHz stereo audio. Capture sources, recording outputs, and replay-buffer controls are still in progress.");
+        harness.get_by_label("Windows manual session capture uses the primary display, your saved resolution and frame rate, default desktop audio when OBS exposes it, and an MP4 output. Replay-buffer output, game/window sources, selected devices, and hardware encoders are still in progress.");
     }
 
     #[test]

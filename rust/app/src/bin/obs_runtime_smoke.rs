@@ -17,6 +17,13 @@ fn main() -> Result<(), String> {
                     "OBS bootstrap smoke unexpectedly configured the capture canvas".to_owned(),
                 );
             }
+            ObsRuntimeStatus::StartingRecording { .. }
+            | ObsRuntimeStatus::Recording { .. }
+            | ObsRuntimeStatus::RecordingStopFailed { .. }
+            | ObsRuntimeStatus::StoppingRecording { .. }
+            | ObsRuntimeStatus::SessionSaved { .. } => {
+                return Err("OBS bootstrap smoke unexpectedly started a recording".to_owned());
+            }
             ObsRuntimeStatus::Failed(error) => return Err(error),
             ObsRuntimeStatus::Stopped => return Err("OBS runtime worker stopped early".to_owned()),
             ObsRuntimeStatus::NotStarted | ObsRuntimeStatus::Starting => {

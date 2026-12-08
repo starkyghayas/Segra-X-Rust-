@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+#[cfg(windows)]
+use std::time::{SystemTime, UNIX_EPOCH};
 
 type Startup = unsafe extern "C" fn(*const c_char, *const c_char, *mut c_void) -> bool;
 type Shutdown = unsafe extern "C" fn();
@@ -16,6 +19,114 @@ type PostLoadModules = unsafe extern "C" fn();
 type SetVideoLevels = unsafe extern "C" fn(f32, f32);
 type ResetVideo = unsafe extern "C" fn(*mut ObsVideoInfo) -> c_int;
 type ResetAudio = unsafe extern "C" fn(*const ObsAudioInfo) -> bool;
+type ObsDataCreate = unsafe extern "C" fn() -> *mut c_void;
+type ObsDataRelease = unsafe extern "C" fn(*mut c_void);
+type ObsDataSetInt = unsafe extern "C" fn(*mut c_void, *const c_char, i64);
+type ObsDataSetString = unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char);
+type ObsDataSetBool = unsafe extern "C" fn(*mut c_void, *const c_char, bool);
+type ObsSourceCreate =
+    unsafe extern "C" fn(*const c_char, *const c_char, *mut c_void, *mut c_void) -> *mut c_void;
+type ObsSourceRelease = unsafe extern "C" fn(*mut c_void);
+type ObsSceneCreate = unsafe extern "C" fn(*const c_char) -> *mut c_void;
+type ObsSceneAdd = unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void;
+type ObsSceneGetSource = unsafe extern "C" fn(*const c_void) -> *mut c_void;
+type ObsSceneRelease = unsafe extern "C" fn(*mut c_void);
+type ObsSetOutputSource = unsafe extern "C" fn(u32, *mut c_void);
+type ObsVideoEncoderCreate =
+    unsafe extern "C" fn(*const c_char, *const c_char, *mut c_void, *mut c_void) -> *mut c_void;
+type ObsAudioEncoderCreate = unsafe extern "C" fn(
+    *const c_char,
+    *const c_char,
+    *mut c_void,
+    usize,
+    *mut c_void,
+) -> *mut c_void;
+type ObsGetVideo = unsafe extern "C" fn() -> *mut c_void;
+type ObsGetAudio = unsafe extern "C" fn() -> *mut c_void;
+type ObsEncoderSetVideo = unsafe extern "C" fn(*mut c_void, *mut c_void);
+type ObsEncoderSetAudio = unsafe extern "C" fn(*mut c_void, *mut c_void);
+type ObsEncoderRelease = unsafe extern "C" fn(*mut c_void);
+type ObsOutputCreate =
+    unsafe extern "C" fn(*const c_char, *const c_char, *mut c_void, *mut c_void) -> *mut c_void;
+type ObsOutputSetVideoEncoder = unsafe extern "C" fn(*mut c_void, *mut c_void);
+type ObsOutputSetAudioEncoder = unsafe extern "C" fn(*mut c_void, *mut c_void, usize);
+type ObsOutputStart = unsafe extern "C" fn(*mut c_void) -> bool;
+type ObsOutputStop = unsafe extern "C" fn(*mut c_void);
+type ObsOutputForceStop = unsafe extern "C" fn(*mut c_void);
+type ObsOutputActive = unsafe extern "C" fn(*const c_void) -> bool;
+type ObsOutputGetLastError = unsafe extern "C" fn(*mut c_void) -> *const c_char;
+type ObsOutputRelease = unsafe extern "C" fn(*mut c_void);
+
+#[derive(Clone, Copy)]
+struct ObsApi {
+    data_create: ObsDataCreate,
+    data_release: ObsDataRelease,
+    data_set_int: ObsDataSetInt,
+    data_set_string: ObsDataSetString,
+    data_set_bool: ObsDataSetBool,
+    source_create: ObsSourceCreate,
+    source_release: ObsSourceRelease,
+    scene_create: ObsSceneCreate,
+    scene_add: ObsSceneAdd,
+    scene_get_source: ObsSceneGetSource,
+    scene_release: ObsSceneRelease,
+    set_output_source: ObsSetOutputSource,
+    video_encoder_create: ObsVideoEncoderCreate,
+    audio_encoder_create: ObsAudioEncoderCreate,
+    get_video: ObsGetVideo,
+    get_audio: ObsGetAudio,
+    encoder_set_video: ObsEncoderSetVideo,
+    encoder_set_audio: ObsEncoderSetAudio,
+    encoder_release: ObsEncoderRelease,
+    output_create: ObsOutputCreate,
+    output_set_video_encoder: ObsOutputSetVideoEncoder,
+    output_set_audio_encoder: ObsOutputSetAudioEncoder,
+    output_start: ObsOutputStart,
+    output_stop: ObsOutputStop,
+    output_force_stop: ObsOutputForceStop,
+    output_active: ObsOutputActive,
+    output_get_last_error: ObsOutputGetLastError,
+    output_release: ObsOutputRelease,
+}
+
+impl ObsApi {
+    unsafe fn load(library: &Library) -> Result<Self, String> {
+        Ok(Self {
+            data_create: unsafe { symbol(library, b"obs_data_create\0")? },
+            data_release: unsafe { symbol(library, b"obs_data_release\0")? },
+            data_set_int: unsafe { symbol(library, b"obs_data_set_int\0")? },
+            data_set_string: unsafe { symbol(library, b"obs_data_set_string\0")? },
+            data_set_bool: unsafe { symbol(library, b"obs_data_set_bool\0")? },
+            source_create: unsafe { symbol(library, b"obs_source_create\0")? },
+            source_release: unsafe { symbol(library, b"obs_source_release\0")? },
+            scene_create: unsafe { symbol(library, b"obs_scene_create\0")? },
+            scene_add: unsafe { symbol(library, b"obs_scene_add\0")? },
+            scene_get_source: unsafe { symbol(library, b"obs_scene_get_source\0")? },
+            scene_release: unsafe { symbol(library, b"obs_scene_release\0")? },
+            set_output_source: unsafe { symbol(library, b"obs_set_output_source\0")? },
+            video_encoder_create: unsafe { symbol(library, b"obs_video_encoder_create\0")? },
+            audio_encoder_create: unsafe { symbol(library, b"obs_audio_encoder_create\0")? },
+            get_video: unsafe { symbol(library, b"obs_get_video\0")? },
+            get_audio: unsafe { symbol(library, b"obs_get_audio\0")? },
+            encoder_set_video: unsafe { symbol(library, b"obs_encoder_set_video\0")? },
+            encoder_set_audio: unsafe { symbol(library, b"obs_encoder_set_audio\0")? },
+            encoder_release: unsafe { symbol(library, b"obs_encoder_release\0")? },
+            output_create: unsafe { symbol(library, b"obs_output_create\0")? },
+            output_set_video_encoder: unsafe {
+                symbol(library, b"obs_output_set_video_encoder\0")?
+            },
+            output_set_audio_encoder: unsafe {
+                symbol(library, b"obs_output_set_audio_encoder\0")?
+            },
+            output_start: unsafe { symbol(library, b"obs_output_start\0")? },
+            output_stop: unsafe { symbol(library, b"obs_output_stop\0")? },
+            output_force_stop: unsafe { symbol(library, b"obs_output_force_stop\0")? },
+            output_active: unsafe { symbol(library, b"obs_output_active\0")? },
+            output_get_last_error: unsafe { symbol(library, b"obs_output_get_last_error\0")? },
+            output_release: unsafe { symbol(library, b"obs_output_release\0")? },
+        })
+    }
+}
 
 #[repr(C)]
 struct ObsVideoInfo {
@@ -80,6 +191,194 @@ fn idle_audio_info() -> ObsAudioInfo {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct RecordingVideoConfig {
+    base_width: u32,
+    base_height: u32,
+    output_width: u32,
+    output_height: u32,
+    frame_rate: u32,
+}
+
+impl RecordingVideoConfig {
+    #[cfg_attr(not(any(windows, test)), allow(dead_code))]
+    fn for_display(
+        base_width: u32,
+        base_height: u32,
+        resolution: &str,
+        frame_rate: i64,
+        stretch_4_by_3: bool,
+    ) -> Self {
+        let base_width = base_width.max(4);
+        let base_height = base_height.max(4);
+        let max_height = match resolution {
+            "720p" => 720,
+            "1440p" => 1440,
+            "4K" => 2160,
+            _ => 1080,
+        };
+        let ratio = f64::from(base_width) / f64::from(base_height);
+        let is_4_by_3 = (ratio - 4.0 / 3.0).abs() < 0.1 && stretch_4_by_3;
+        let mut output_width = if is_4_by_3 {
+            (f64::from(base_height) * (16.0 / 9.0)).round() as u32
+        } else {
+            base_width
+        };
+        let mut output_height = base_height;
+        if output_height > max_height {
+            let scale = f64::from(max_height) / f64::from(output_height);
+            output_width = (f64::from(output_width) * scale).round() as u32;
+            output_height = max_height;
+        }
+        output_width = ((output_width + 2) / 4 * 4).max(4);
+        output_height = ((output_height + 2) / 4 * 4).max(4);
+        Self {
+            base_width,
+            base_height,
+            output_width,
+            output_height,
+            frame_rate: frame_rate.clamp(1, 240) as u32,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct ManualSessionRequest {
+    output_path: PathBuf,
+    metadata_directory: PathBuf,
+    created_at_unix_seconds: u64,
+    capture_target: DisplayCaptureTarget,
+    video: RecordingVideoConfig,
+    rate_control: String,
+    bitrate_kbps: i64,
+    min_bitrate_kbps: i64,
+    max_bitrate_kbps: i64,
+    crf: i64,
+    cq_level: i64,
+}
+
+impl ManualSessionRequest {
+    #[cfg(not(windows))]
+    fn from_settings(_settings: &crate::SettingsDocument) -> Result<Self, String> {
+        Err("manual display recording is currently implemented for Windows only".to_owned())
+    }
+
+    #[cfg(windows)]
+    fn from_settings(settings: &crate::SettingsDocument) -> Result<Self, String> {
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|error| format!("system clock is before the Unix epoch: {error}"))?;
+        let content_root = settings
+            .string_value("contentFolder")
+            .filter(|value| !value.trim().is_empty())
+            .map(PathBuf::from)
+            .or_else(default_content_folder)
+            .ok_or_else(|| "set a content folder before recording".to_owned())?;
+        let cache_root = settings
+            .string_value("cacheFolder")
+            .filter(|value| !value.trim().is_empty())
+            .map(PathBuf::from)
+            .or_else(|| settings.path().parent().map(Path::to_path_buf))
+            .ok_or_else(|| "set a cache folder before recording".to_owned())?;
+        let target = primary_display_target()?;
+        let video = RecordingVideoConfig::for_display(
+            target.width,
+            target.height,
+            settings.string_value("resolution").unwrap_or("1080p"),
+            settings.int_value("frameRate", 60),
+            settings.bool_value("stretch4By3", true),
+        );
+        let rate_control = settings
+            .string_value("rateControl")
+            .unwrap_or("VBR")
+            .to_ascii_uppercase();
+        let rate_control = match rate_control.as_str() {
+            "CBR" | "VBR" | "CRF" | "CQP" => rate_control,
+            _ => "VBR".to_owned(),
+        };
+        let output_directory = content_root.join("Full Sessions").join("Manual Recording");
+        let output_path = output_directory.join(format!("segra-{}.mp4", timestamp.as_millis()));
+        Ok(Self {
+            output_path,
+            metadata_directory: cache_root.join("metadata").join("Full Sessions"),
+            created_at_unix_seconds: timestamp.as_secs(),
+            capture_target: target,
+            video,
+            rate_control,
+            bitrate_kbps: settings.int_value("bitrate", 50).clamp(1, 300) * 1000,
+            min_bitrate_kbps: settings.int_value("minBitrate", 35).clamp(1, 300) * 1000,
+            max_bitrate_kbps: settings.int_value("maxBitrate", 70).clamp(1, 300) * 1000,
+            crf: settings.int_value("crfValue", 23).clamp(0, 51),
+            cq_level: settings.int_value("cqLevel", 20).clamp(0, 51),
+        })
+    }
+}
+
+fn recording_video_info(graphics_module: &CStr, config: RecordingVideoConfig) -> ObsVideoInfo {
+    ObsVideoInfo {
+        graphics_module: graphics_module.as_ptr(),
+        fps_num: config.frame_rate,
+        fps_den: 1,
+        base_width: config.base_width,
+        base_height: config.base_height,
+        output_width: config.output_width,
+        output_height: config.output_height,
+        output_format: VIDEO_FORMAT_NV12,
+        adapter: 0,
+        gpu_conversion: true,
+        colorspace: 0,
+        range: 0,
+        scale_type: OBS_SCALE_BILINEAR,
+    }
+}
+
+struct ObsDataHandle {
+    raw: *mut c_void,
+    release: ObsDataRelease,
+}
+
+impl ObsDataHandle {
+    fn new(api: &ObsApi) -> Result<Self, String> {
+        let raw = unsafe { (api.data_create)() };
+        if raw.is_null() {
+            return Err("libobs could not allocate settings data".to_owned());
+        }
+        Ok(Self {
+            raw,
+            release: api.data_release,
+        })
+    }
+
+    fn set_int(&self, api: &ObsApi, key: &str, value: i64) -> Result<(), String> {
+        let key =
+            CString::new(key).map_err(|_| "OBS setting key contains a NUL byte".to_owned())?;
+        unsafe { (api.data_set_int)(self.raw, key.as_ptr(), value) };
+        Ok(())
+    }
+
+    fn set_string(&self, api: &ObsApi, key: &str, value: &str) -> Result<(), String> {
+        let key =
+            CString::new(key).map_err(|_| "OBS setting key contains a NUL byte".to_owned())?;
+        let value =
+            CString::new(value).map_err(|_| "OBS setting value contains a NUL byte".to_owned())?;
+        unsafe { (api.data_set_string)(self.raw, key.as_ptr(), value.as_ptr()) };
+        Ok(())
+    }
+
+    fn set_bool(&self, api: &ObsApi, key: &str, value: bool) -> Result<(), String> {
+        let key =
+            CString::new(key).map_err(|_| "OBS setting key contains a NUL byte".to_owned())?;
+        unsafe { (api.data_set_bool)(self.raw, key.as_ptr(), value) };
+        Ok(())
+    }
+}
+
+impl Drop for ObsDataHandle {
+    fn drop(&mut self) {
+        unsafe { (self.release)(self.raw) };
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum ObsRuntimeStatus {
     #[default]
@@ -90,6 +389,25 @@ pub enum ObsRuntimeStatus {
     },
     CanvasReady {
         version: String,
+    },
+    StartingRecording {
+        version: String,
+    },
+    Recording {
+        version: String,
+        path: PathBuf,
+    },
+    RecordingStopFailed {
+        version: String,
+        path: PathBuf,
+        error: String,
+    },
+    StoppingRecording {
+        version: String,
+    },
+    SessionSaved {
+        version: String,
+        path: PathBuf,
     },
     Failed(String),
     Stopped,
@@ -103,10 +421,26 @@ impl ObsRuntimeStatus {
             Self::Initialized { version } => {
                 format!("OBS {version} loaded; configuring its idle canvas and audio")
             }
-            Self::CanvasReady { version } => {
-                format!(
-                    "OBS {version} idle canvas and audio are ready; capture sources and outputs are still pending"
-                )
+            Self::CanvasReady { version } => canvas_ready_message(version),
+            Self::StartingRecording { version } => {
+                format!("OBS {version} is starting a manual desktop session")
+            }
+            Self::Recording { version, path } => {
+                format!("OBS {version} is recording to {}", path.display())
+            }
+            Self::RecordingStopFailed {
+                version,
+                path,
+                error,
+            } => format!(
+                "OBS {version} could not stop the session at {}: {error}",
+                path.display()
+            ),
+            Self::StoppingRecording { version } => {
+                format!("OBS {version} is saving the stopped session")
+            }
+            Self::SessionSaved { version, path } => {
+                format!("OBS {version} saved the session to {}", path.display())
             }
             Self::Failed(error) => format!("OBS is unavailable: {error}"),
             Self::Stopped => "OBS runtime stopped".to_owned(),
@@ -114,12 +448,44 @@ impl ObsRuntimeStatus {
     }
 
     pub fn is_initialized(&self) -> bool {
-        matches!(self, Self::Initialized { .. } | Self::CanvasReady { .. })
+        matches!(
+            self,
+            Self::Initialized { .. }
+                | Self::CanvasReady { .. }
+                | Self::StartingRecording { .. }
+                | Self::Recording { .. }
+                | Self::RecordingStopFailed { .. }
+                | Self::StoppingRecording { .. }
+                | Self::SessionSaved { .. }
+        )
     }
+}
+
+fn can_start_manual_session(status: &ObsRuntimeStatus) -> bool {
+    matches!(
+        status,
+        ObsRuntimeStatus::CanvasReady { .. } | ObsRuntimeStatus::SessionSaved { .. }
+    )
+}
+
+#[cfg(windows)]
+fn canvas_ready_message(version: &str) -> String {
+    format!(
+        "OBS {version} idle canvas and audio are ready; manual desktop sessions are available, replay-buffer capture is still pending"
+    )
+}
+
+#[cfg(not(windows))]
+fn canvas_ready_message(version: &str) -> String {
+    format!(
+        "OBS {version} idle canvas and audio are ready; Windows manual sessions are available, Linux capture and replay buffers are still pending"
+    )
 }
 
 enum Command {
     Initialize { configure_canvas: bool },
+    StartManualSession(ManualSessionRequest),
+    StopManualSession,
     Shutdown,
 }
 
@@ -176,6 +542,64 @@ impl Default for ObsRuntimeService {
                             };
                             set_status(&worker_status, status);
                         }
+                        Command::StartManualSession(request) => {
+                            let status = match runtime.as_mut() {
+                                Some(initialized) => {
+                                    set_status(
+                                        &worker_status,
+                                        ObsRuntimeStatus::StartingRecording {
+                                            version: initialized.version.clone(),
+                                        },
+                                    );
+                                    match initialized.start_manual_session(request) {
+                                        Ok(path) => ObsRuntimeStatus::Recording {
+                                            version: initialized.version.clone(),
+                                            path,
+                                        },
+                                        Err(error) => ObsRuntimeStatus::Failed(error),
+                                    }
+                                }
+                                None => ObsRuntimeStatus::Failed(
+                                    "start OBS before starting a session recording".to_owned(),
+                                ),
+                            };
+                            set_status(&worker_status, status);
+                        }
+                        Command::StopManualSession => {
+                            let status = match runtime.as_mut() {
+                                Some(initialized) => {
+                                    set_status(
+                                        &worker_status,
+                                        ObsRuntimeStatus::StoppingRecording {
+                                            version: initialized.version.clone(),
+                                        },
+                                    );
+                                    match initialized.stop_manual_session() {
+                                        Ok(Some(path)) => ObsRuntimeStatus::SessionSaved {
+                                            version: initialized.version.clone(),
+                                            path,
+                                        },
+                                        Ok(None) => ObsRuntimeStatus::CanvasReady {
+                                            version: initialized.version.clone(),
+                                        },
+                                        Err(error) => match initialized.recording.as_ref() {
+                                            Some(recording) => {
+                                                ObsRuntimeStatus::RecordingStopFailed {
+                                                    version: initialized.version.clone(),
+                                                    path: recording.output_path.clone(),
+                                                    error,
+                                                }
+                                            }
+                                            None => ObsRuntimeStatus::Failed(error),
+                                        },
+                                    }
+                                }
+                                None => ObsRuntimeStatus::Failed(
+                                    "OBS runtime is not initialized".to_owned(),
+                                ),
+                            };
+                            set_status(&worker_status, status);
+                        }
                         Command::Shutdown => break,
                     }
                 }
@@ -199,6 +623,53 @@ impl ObsRuntimeService {
 
     pub fn initialize_capture(&self) {
         self.start(true);
+    }
+
+    pub fn start_manual_session(&self, settings: &crate::SettingsDocument) {
+        let current_status = self.status();
+        if !can_start_manual_session(&current_status) {
+            return;
+        }
+        let version = match current_status {
+            ObsRuntimeStatus::CanvasReady { version }
+            | ObsRuntimeStatus::SessionSaved { version, .. } => version,
+            _ => return,
+        };
+        match ManualSessionRequest::from_settings(settings) {
+            Ok(request) => {
+                set_status(
+                    &self.status,
+                    ObsRuntimeStatus::StartingRecording { version },
+                );
+                if let Err(error) = self.sender.send(Command::StartManualSession(request)) {
+                    set_status(
+                        &self.status,
+                        ObsRuntimeStatus::Failed(format!("could not start recording: {error}")),
+                    );
+                }
+            }
+            Err(error) => set_status(&self.status, ObsRuntimeStatus::Failed(error)),
+        }
+    }
+
+    pub fn stop_manual_session(&self) {
+        let version = match self.status() {
+            ObsRuntimeStatus::Recording { version, .. }
+            | ObsRuntimeStatus::RecordingStopFailed { version, .. } => version,
+            _ => return,
+        };
+        {
+            set_status(
+                &self.status,
+                ObsRuntimeStatus::StoppingRecording { version },
+            );
+            if let Err(error) = self.sender.send(Command::StopManualSession) {
+                set_status(
+                    &self.status,
+                    ObsRuntimeStatus::Failed(format!("could not stop recording: {error}")),
+                );
+            }
+        }
     }
 
     fn start(&self, configure_canvas: bool) {
@@ -257,8 +728,101 @@ struct RuntimePaths {
     data_path: PathBuf,
 }
 
+struct ObsRecording {
+    api: ObsApi,
+    scene: *mut c_void,
+    video_encoder: *mut c_void,
+    audio_encoder: *mut c_void,
+    output: *mut c_void,
+    program_source_set: bool,
+    output_path: PathBuf,
+    metadata_directory: PathBuf,
+    created_at_unix_seconds: u64,
+    started_at: Instant,
+}
+
+impl ObsRecording {
+    fn new(api: ObsApi, request: &ManualSessionRequest) -> Self {
+        Self {
+            api,
+            scene: std::ptr::null_mut(),
+            video_encoder: std::ptr::null_mut(),
+            audio_encoder: std::ptr::null_mut(),
+            output: std::ptr::null_mut(),
+            program_source_set: false,
+            output_path: request.output_path.clone(),
+            metadata_directory: request.metadata_directory.clone(),
+            created_at_unix_seconds: request.created_at_unix_seconds,
+            started_at: Instant::now(),
+        }
+    }
+
+    fn stop(&mut self) -> Result<Duration, String> {
+        if !self.output.is_null() && unsafe { (self.api.output_active)(self.output) } {
+            unsafe { (self.api.output_stop)(self.output) };
+            if !self.wait_until_stopped(Duration::from_secs(30)) {
+                unsafe { (self.api.output_force_stop)(self.output) };
+                if !self.wait_until_stopped(Duration::from_secs(5)) {
+                    return Err("OBS output did not stop after a forced stop".to_owned());
+                }
+            }
+        }
+        let elapsed = self.started_at.elapsed();
+        self.release_handles();
+        Ok(elapsed)
+    }
+
+    fn wait_until_stopped(&self, timeout: Duration) -> bool {
+        let started = Instant::now();
+        while started.elapsed() < timeout {
+            if !unsafe { (self.api.output_active)(self.output) } {
+                return true;
+            }
+            thread::sleep(Duration::from_millis(50));
+        }
+        !unsafe { (self.api.output_active)(self.output) }
+    }
+
+    fn release_handles(&mut self) {
+        if self.program_source_set {
+            unsafe { (self.api.set_output_source)(0, std::ptr::null_mut()) };
+            self.program_source_set = false;
+        }
+        if !self.output.is_null() {
+            unsafe { (self.api.output_release)(self.output) };
+            self.output = std::ptr::null_mut();
+        }
+        if !self.video_encoder.is_null() {
+            unsafe { (self.api.encoder_release)(self.video_encoder) };
+            self.video_encoder = std::ptr::null_mut();
+        }
+        if !self.audio_encoder.is_null() {
+            unsafe { (self.api.encoder_release)(self.audio_encoder) };
+            self.audio_encoder = std::ptr::null_mut();
+        }
+        if !self.scene.is_null() {
+            unsafe { (self.api.scene_release)(self.scene) };
+            self.scene = std::ptr::null_mut();
+        }
+    }
+}
+
+impl Drop for ObsRecording {
+    fn drop(&mut self) {
+        if !self.output.is_null() && unsafe { (self.api.output_active)(self.output) } {
+            unsafe { (self.api.output_stop)(self.output) };
+            if !self.wait_until_stopped(Duration::from_secs(30)) {
+                unsafe { (self.api.output_force_stop)(self.output) };
+                let _ = self.wait_until_stopped(Duration::from_secs(5));
+            }
+        }
+        self.release_handles();
+    }
+}
+
 struct ObsRuntime {
     _library: Library,
+    api: ObsApi,
     shutdown: Shutdown,
     reset_video: ResetVideo,
     reset_audio: ResetAudio,
@@ -267,6 +831,7 @@ struct ObsRuntime {
     post_load_modules: PostLoadModules,
     version: String,
     modules_loaded: bool,
+    recording: Option<ObsRecording>,
     #[cfg(windows)]
     com_initialized: bool,
 }
@@ -276,6 +841,7 @@ impl ObsRuntime {
         let paths = resolve_runtime_paths()?;
         let library = unsafe { Library::new(&paths.library) }
             .map_err(|error| format!("could not load {}: {error}", paths.library.display()))?;
+        let api = unsafe { ObsApi::load(&library)? };
         let startup = unsafe { symbol::<Startup>(&library, b"obs_startup\0")? };
         let shutdown = unsafe { symbol::<Shutdown>(&library, b"obs_shutdown\0")? };
         let is_initialized = unsafe { symbol::<IsInitialized>(&library, b"obs_initialized\0")? };
@@ -331,6 +897,7 @@ impl ObsRuntime {
 
         Ok(Self {
             _library: library,
+            api,
             shutdown,
             reset_video,
             reset_audio,
@@ -339,6 +906,7 @@ impl ObsRuntime {
             post_load_modules,
             version,
             modules_loaded: false,
+            recording: None,
             #[cfg(windows)]
             com_initialized,
         })
@@ -366,6 +934,195 @@ impl ObsRuntime {
         Ok(())
     }
 
+    fn start_manual_session(&mut self, request: ManualSessionRequest) -> Result<PathBuf, String> {
+        if self.recording.is_some() {
+            return Err("a native session recording is already active".to_owned());
+        }
+        if !self.modules_loaded {
+            self.load_modules();
+        }
+        let target = request.capture_target.clone();
+        if let Some(parent) = request.output_path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|error| format!("could not create session folder: {error}"))?;
+        }
+        std::fs::create_dir_all(&request.metadata_directory)
+            .map_err(|error| format!("could not create session metadata folder: {error}"))?;
+
+        let graphics_module = CString::new(graphics_module_name())
+            .map_err(|_| "OBS graphics module contains a NUL byte".to_owned())?;
+        let mut video = recording_video_info(&graphics_module, request.video);
+        let reset_result = unsafe { (self.reset_video)(&mut video) };
+        if reset_result != 0 {
+            return Err(format!(
+                "obs_reset_video failed with status {reset_result} for {}x{} at {} FPS",
+                request.video.output_width, request.video.output_height, request.video.frame_rate
+            ));
+        }
+        unsafe { (self.set_video_levels)(SDR_WHITE_LEVEL, HDR_NOMINAL_PEAK_LEVEL) };
+
+        let mut recording = ObsRecording::new(self.api, &request);
+        let capture_settings = ObsDataHandle::new(&self.api)?;
+        capture_settings.set_string(&self.api, "monitor_id", &target.device_id)?;
+        capture_settings.set_int(&self.api, "monitor", target.index.into())?;
+        capture_settings.set_bool(&self.api, "capture_cursor", true)?;
+        capture_settings.set_int(&self.api, "method", 0)?;
+        let capture_id = CString::new("monitor_capture").expect("static source ID");
+        let capture_name = CString::new("Segra Display Capture").expect("static source name");
+        let capture = unsafe {
+            (self.api.source_create)(
+                capture_id.as_ptr(),
+                capture_name.as_ptr(),
+                capture_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if capture.is_null() {
+            return Err("OBS could not create the primary display capture source".to_owned());
+        }
+
+        let scene_name = CString::new("Segra Session").expect("static scene name");
+        recording.scene = unsafe { (self.api.scene_create)(scene_name.as_ptr()) };
+        if recording.scene.is_null() {
+            unsafe { (self.api.source_release)(capture) };
+            return Err("OBS could not create the recording scene".to_owned());
+        }
+        let scene_item = unsafe { (self.api.scene_add)(recording.scene, capture) };
+        unsafe { (self.api.source_release)(capture) };
+        if scene_item.is_null() {
+            return Err("OBS could not add display capture to the recording scene".to_owned());
+        }
+        let audio_source = self.create_default_desktop_audio_source();
+        if !audio_source.is_null() {
+            let audio_item = unsafe { (self.api.scene_add)(recording.scene, audio_source) };
+            unsafe { (self.api.source_release)(audio_source) };
+            if audio_item.is_null() {
+                return Err("OBS could not add desktop audio to the recording scene".to_owned());
+            }
+        }
+        let scene_source = unsafe { (self.api.scene_get_source)(recording.scene) };
+        if scene_source.is_null() {
+            return Err("OBS recording scene did not expose a source".to_owned());
+        }
+        unsafe { (self.api.set_output_source)(0, scene_source) };
+        recording.program_source_set = true;
+
+        let video_settings = ObsDataHandle::new(&self.api)?;
+        configure_x264_settings(&self.api, &video_settings, &request)?;
+        let x264_id = CString::new("obs_x264").expect("static encoder ID");
+        let video_name = CString::new("Segra Session Video").expect("static encoder name");
+        recording.video_encoder = unsafe {
+            (self.api.video_encoder_create)(
+                x264_id.as_ptr(),
+                video_name.as_ptr(),
+                video_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if recording.video_encoder.is_null() {
+            return Err("OBS could not create its x264 video encoder".to_owned());
+        }
+        let video_context = unsafe { (self.api.get_video)() };
+        if video_context.is_null() {
+            return Err("OBS did not expose its video context after reset".to_owned());
+        }
+        unsafe { (self.api.encoder_set_video)(recording.video_encoder, video_context) };
+
+        let audio_settings = ObsDataHandle::new(&self.api)?;
+        audio_settings.set_int(&self.api, "bitrate", 128)?;
+        let aac_id = CString::new("ffmpeg_aac").expect("static encoder ID");
+        let audio_name = CString::new("Segra Session Audio").expect("static encoder name");
+        recording.audio_encoder = unsafe {
+            (self.api.audio_encoder_create)(
+                aac_id.as_ptr(),
+                audio_name.as_ptr(),
+                audio_settings.raw,
+                0,
+                std::ptr::null_mut(),
+            )
+        };
+        if recording.audio_encoder.is_null() {
+            return Err("OBS could not create its AAC audio encoder".to_owned());
+        }
+        let audio_context = unsafe { (self.api.get_audio)() };
+        if audio_context.is_null() {
+            return Err("OBS did not expose its audio context".to_owned());
+        }
+        unsafe { (self.api.encoder_set_audio)(recording.audio_encoder, audio_context) };
+
+        let output_settings = ObsDataHandle::new(&self.api)?;
+        let path = request.output_path.to_string_lossy();
+        output_settings.set_string(&self.api, "path", &path)?;
+        output_settings.set_int(&self.api, "tracks", 1)?;
+        let output_id = CString::new("ffmpeg_muxer").expect("static output ID");
+        let output_name = CString::new("simple_output").expect("static output name");
+        recording.output = unsafe {
+            (self.api.output_create)(
+                output_id.as_ptr(),
+                output_name.as_ptr(),
+                output_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if recording.output.is_null() {
+            return Err("OBS could not create the MP4 recording output".to_owned());
+        }
+        unsafe {
+            (self.api.output_set_video_encoder)(recording.output, recording.video_encoder);
+            (self.api.output_set_audio_encoder)(recording.output, recording.audio_encoder, 0);
+        }
+        if !unsafe { (self.api.output_start)(recording.output) } {
+            return Err(output_error(&self.api, recording.output));
+        }
+
+        let output_path = request.output_path;
+        self.recording = Some(recording);
+        Ok(output_path)
+    }
+
+    fn create_default_desktop_audio_source(&self) -> *mut c_void {
+        let Ok(settings) = ObsDataHandle::new(&self.api) else {
+            return std::ptr::null_mut();
+        };
+        if settings
+            .set_string(&self.api, "device_id", "default")
+            .is_err()
+            || settings
+                .set_bool(&self.api, "use_device_timing", false)
+                .is_err()
+        {
+            return std::ptr::null_mut();
+        }
+        let source_id = CString::new("wasapi_output_capture").expect("static source ID");
+        let source_name = CString::new("Segra Desktop Audio").expect("static source name");
+        unsafe {
+            (self.api.source_create)(
+                source_id.as_ptr(),
+                source_name.as_ptr(),
+                settings.raw,
+                std::ptr::null_mut(),
+            )
+        }
+    }
+
+    fn stop_manual_session(&mut self) -> Result<Option<PathBuf>, String> {
+        let Some(mut recording) = self.recording.take() else {
+            return Ok(None);
+        };
+        let duration = match recording.stop() {
+            Ok(duration) => duration,
+            Err(error) => {
+                self.recording = Some(recording);
+                return Err(error);
+            }
+        };
+        let path = recording.output_path.clone();
+        write_session_metadata(&recording, duration)?;
+        drop(recording);
+        self.configure_idle_canvas()?;
+        Ok(Some(path))
+    }
+
     fn load_modules(&mut self) {
         if self.modules_loaded {
             return;
@@ -376,6 +1133,256 @@ impl ObsRuntime {
         }
         self.modules_loaded = true;
     }
+}
+
+fn configure_x264_settings(
+    api: &ObsApi,
+    settings: &ObsDataHandle,
+    request: &ManualSessionRequest,
+) -> Result<(), String> {
+    settings.set_int(api, "keyint_sec", 1)?;
+    settings.set_bool(api, "use_bufsize", true)?;
+    settings.set_string(api, "preset", "veryfast")?;
+    settings.set_string(api, "profile", "high")?;
+    let rate_control = if request.rate_control == "CQP" {
+        "CRF"
+    } else {
+        request.rate_control.as_str()
+    };
+    settings.set_string(api, "rate_control", rate_control)?;
+    match request.rate_control.as_str() {
+        "CBR" => {
+            settings.set_int(api, "bitrate", request.bitrate_kbps)?;
+            settings.set_int(api, "buffer_size", request.bitrate_kbps)?;
+        }
+        "VBR" => {
+            let max_bitrate = request.max_bitrate_kbps.max(request.min_bitrate_kbps);
+            settings.set_int(api, "bitrate", request.min_bitrate_kbps.min(max_bitrate))?;
+            settings.set_int(api, "buffer_size", max_bitrate)?;
+        }
+        "CRF" => settings.set_int(api, "crf", request.crf)?,
+        "CQP" => settings.set_int(api, "crf", request.cq_level)?,
+        _ => unreachable!("manual request normalizes encoder rate control"),
+    }
+    Ok(())
+}
+
+fn output_error(api: &ObsApi, output: *mut c_void) -> String {
+    let error = unsafe { (api.output_get_last_error)(output) };
+    if error.is_null() {
+        "OBS failed to start the MP4 recording output".to_owned()
+    } else {
+        let message = unsafe { CStr::from_ptr(error) }.to_string_lossy();
+        if message.is_empty() {
+            "OBS failed to start the MP4 recording output".to_owned()
+        } else {
+            format!("OBS failed to start recording: {message}")
+        }
+    }
+}
+
+fn write_session_metadata(recording: &ObsRecording, duration: Duration) -> Result<(), String> {
+    if !recording.output_path.is_file() {
+        return Err(format!(
+            "OBS stopped without creating the recording file {}",
+            recording.output_path.display()
+        ));
+    }
+    let file_name = recording
+        .output_path
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .ok_or_else(|| "recording file name is not valid Unicode".to_owned())?;
+    let id = file_name.to_owned();
+    let size = std::fs::metadata(&recording.output_path)
+        .map_err(|error| format!("could not read the recorded file size: {error}"))?
+        .len();
+    let metadata = session_metadata_value(
+        file_name,
+        &recording.output_path,
+        recording.created_at_unix_seconds,
+        duration,
+        size,
+    );
+    std::fs::create_dir_all(&recording.metadata_directory)
+        .map_err(|error| format!("could not create session metadata folder: {error}"))?;
+    let metadata_path = recording.metadata_directory.join(format!("{id}.json"));
+    let bytes = serde_json::to_vec_pretty(&metadata)
+        .map_err(|error| format!("could not encode session metadata: {error}"))?;
+    std::fs::write(&metadata_path, bytes)
+        .map_err(|error| format!("could not save session metadata: {error}"))
+}
+
+fn session_metadata_value(
+    file_name: &str,
+    file_path: &Path,
+    created_at_unix_seconds: u64,
+    duration: Duration,
+    size: u64,
+) -> serde_json::Value {
+    let size_kb = size / 1024;
+    let size_mb = size as f64 / (1024.0 * 1024.0);
+    let display_size = if size_mb > 1000.0 {
+        format!("{:.2} GB", size_mb / 1024.0)
+    } else {
+        format!("{size_mb:.2} MB")
+    };
+    let hours = duration.as_secs() / 3600;
+    let minutes = duration.as_secs() / 60 % 60;
+    let seconds = duration.as_secs() % 60;
+    let fraction = duration.subsec_nanos() / 100;
+    serde_json::json!({
+        "Id": file_name,
+        "Type": "Session",
+        "Title": "Manual Recording",
+        "Game": "Desktop",
+        "Bookmarks": [],
+        "FileName": file_name,
+        "FilePath": file_path.to_string_lossy(),
+        "FileSize": display_size,
+        "FileSizeKb": size_kb,
+        "Duration": format!("{hours:02}:{minutes:02}:{seconds:02}.{fraction:07}"),
+        "CreatedAt": rfc3339_timestamp(created_at_unix_seconds),
+        "AudioTrackNames": ["Full Mix"],
+        "AudioTrackTypes": ["mix"],
+        "IsImported": false,
+        "Compressed": false
+    })
+}
+
+fn rfc3339_timestamp(unix_seconds: u64) -> String {
+    let days = (unix_seconds / 86_400) as i64;
+    let seconds_of_day = unix_seconds % 86_400;
+    let shifted_days = days + 719_468;
+    let era = if shifted_days >= 0 {
+        shifted_days
+    } else {
+        shifted_days - 146_096
+    } / 146_097;
+    let day_of_era = shifted_days - era * 146_097;
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let mut year = year_of_era + era * 400;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_prime = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_prime + 2) / 5 + 1;
+    let month = month_prime + if month_prime < 10 { 3 } else { -9 };
+    year += i64::from(month <= 2);
+    let hour = seconds_of_day / 3_600;
+    let minute = seconds_of_day / 60 % 60;
+    let second = seconds_of_day % 60;
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
+#[derive(Debug, Clone)]
+#[cfg_attr(not(windows), allow(dead_code))]
+struct DisplayCaptureTarget {
+    width: u32,
+    height: u32,
+    index: u32,
+    device_id: String,
+}
+
+#[cfg(windows)]
+fn primary_display_target() -> Result<DisplayCaptureTarget, String> {
+    use windows_sys::Win32::Graphics::Gdi::{
+        DEVMODEW, DISPLAY_DEVICE_PRIMARY_DEVICE, DISPLAY_DEVICEW, ENUM_CURRENT_SETTINGS,
+        EnumDisplayDevicesW, EnumDisplaySettingsW,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        EDD_GET_DEVICE_INTERFACE_NAME, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN,
+    };
+
+    let mut fallback_adapter = None;
+    let mut selected_adapter = None;
+    for display_index in 0..256 {
+        let mut adapter = DISPLAY_DEVICEW {
+            cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+            ..Default::default()
+        };
+        if unsafe { EnumDisplayDevicesW(std::ptr::null(), display_index, &mut adapter, 0) } == 0 {
+            break;
+        }
+        if fallback_adapter.is_none() {
+            fallback_adapter = Some((display_index, adapter));
+        }
+        if adapter.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE != 0 {
+            selected_adapter = Some((display_index, adapter));
+            break;
+        }
+    }
+    let (adapter_index, adapter) = selected_adapter
+        .or(fallback_adapter)
+        .ok_or_else(|| "Windows did not report a primary display device".to_owned())?;
+
+    let mut monitor = DISPLAY_DEVICEW {
+        cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+        ..Default::default()
+    };
+    let monitor_found = unsafe {
+        EnumDisplayDevicesW(
+            adapter.DeviceName.as_ptr(),
+            0,
+            &mut monitor,
+            EDD_GET_DEVICE_INTERFACE_NAME,
+        )
+    } != 0;
+    let device_id = if monitor_found {
+        utf16_string(&monitor.DeviceID)
+    } else {
+        utf16_string(&adapter.DeviceName)
+    };
+    if device_id.is_empty() {
+        return Err("Windows returned an empty monitor identifier".to_owned());
+    }
+
+    let mut mode = DEVMODEW {
+        dmSize: std::mem::size_of::<DEVMODEW>() as u16,
+        ..Default::default()
+    };
+    let mode_found = unsafe {
+        EnumDisplaySettingsW(
+            adapter.DeviceName.as_ptr(),
+            ENUM_CURRENT_SETTINGS,
+            &mut mode,
+        )
+    } != 0;
+    let (width, height) = if mode_found && mode.dmPelsWidth > 0 && mode.dmPelsHeight > 0 {
+        (mode.dmPelsWidth, mode.dmPelsHeight)
+    } else {
+        let width = unsafe { GetSystemMetrics(SM_CXSCREEN) }.max(4) as u32;
+        let height = unsafe { GetSystemMetrics(SM_CYSCREEN) }.max(4) as u32;
+        (width, height)
+    };
+    Ok(DisplayCaptureTarget {
+        width,
+        height,
+        index: adapter_index,
+        device_id,
+    })
+}
+
+#[cfg(not(windows))]
+#[allow(dead_code)]
+fn primary_display_target() -> Result<DisplayCaptureTarget, String> {
+    Err("native monitor capture is currently implemented for Windows only".to_owned())
+}
+
+#[cfg(windows)]
+fn utf16_string(value: &[u16]) -> String {
+    let end = value
+        .iter()
+        .position(|unit| *unit == 0)
+        .unwrap_or(value.len());
+    String::from_utf16_lossy(&value[..end])
+}
+
+#[cfg(windows)]
+fn default_content_folder() -> Option<PathBuf> {
+    std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .map(|profile| profile.join("Videos").join("Segra"))
 }
 
 #[cfg(windows)]
@@ -395,6 +1402,7 @@ fn graphics_module_name() -> &'static str {
 
 impl Drop for ObsRuntime {
     fn drop(&mut self) {
+        drop(self.recording.take());
         unsafe { (self.shutdown)() };
         #[cfg(windows)]
         uninitialize_com_for_obs(self.com_initialized);
@@ -551,11 +1559,36 @@ mod tests {
             version: "32.2.2-segra".to_owned(),
         };
         assert!(status.is_initialized());
+        #[cfg(windows)]
         assert!(
             status
                 .message()
-                .contains("capture sources and outputs are still pending")
+                .contains("manual desktop sessions are available")
         );
+        #[cfg(not(windows))]
+        assert!(
+            status
+                .message()
+                .contains("Windows manual sessions are available")
+        );
+    }
+
+    #[test]
+    fn manual_session_can_restart_after_a_saved_session() {
+        let ready = ObsRuntimeStatus::CanvasReady {
+            version: "32.2.2-segra".to_owned(),
+        };
+        let saved = ObsRuntimeStatus::SessionSaved {
+            version: "32.2.2-segra".to_owned(),
+            path: PathBuf::from("session.mp4"),
+        };
+        let active = ObsRuntimeStatus::Recording {
+            version: "32.2.2-segra".to_owned(),
+            path: PathBuf::from("session.mp4"),
+        };
+        assert!(can_start_manual_session(&ready));
+        assert!(can_start_manual_session(&saved));
+        assert!(!can_start_manual_session(&active));
     }
 
     #[test]
@@ -595,6 +1628,50 @@ mod tests {
         let audio = idle_audio_info();
         assert_eq!(audio.samples_per_sec, 44_100);
         assert_eq!(audio.speakers, 2); // SPEAKERS_STEREO
+    }
+
+    #[test]
+    fn recording_video_resolution_matches_segra_caps_and_stretch_rule() {
+        let four_k = RecordingVideoConfig::for_display(3840, 2160, "1440p", 60, false);
+        assert_eq!((four_k.base_width, four_k.base_height), (3840, 2160));
+        assert_eq!((four_k.output_width, four_k.output_height), (2560, 1440));
+        assert_eq!(four_k.frame_rate, 60);
+
+        let stretched = RecordingVideoConfig::for_display(1600, 1200, "1080p", 60, true);
+        assert_eq!(
+            (stretched.output_width, stretched.output_height),
+            (1920, 1080)
+        );
+        assert_eq!(
+            RecordingVideoConfig::for_display(1920, 1080, "unknown", 999, false).frame_rate,
+            240
+        );
+    }
+
+    #[test]
+    fn metadata_timestamp_uses_rfc3339_utc() {
+        assert_eq!(rfc3339_timestamp(0), "1970-01-01T00:00:00Z");
+        assert_eq!(rfc3339_timestamp(1_735_689_600), "2025-01-01T00:00:00Z");
+    }
+
+    #[test]
+    fn session_metadata_keeps_segra_content_fields() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let video_path = directory.path().join("segra-123.mp4");
+        let metadata = session_metadata_value(
+            "segra-123",
+            &video_path,
+            0,
+            Duration::from_millis(1_234),
+            1_048_576,
+        );
+        assert_eq!(metadata["Id"], "segra-123");
+        assert_eq!(metadata["Type"], "Session");
+        assert_eq!(metadata["FileName"], "segra-123");
+        assert_eq!(metadata["FilePath"], video_path.to_string_lossy().as_ref());
+        assert_eq!(metadata["Duration"], "00:00:01.2340000");
+        assert_eq!(metadata["CreatedAt"], "1970-01-01T00:00:00Z");
+        assert_eq!(metadata["AudioTrackNames"][0], "Full Mix");
     }
 
     #[test]
