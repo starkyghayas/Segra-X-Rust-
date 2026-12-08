@@ -101,11 +101,30 @@ impl SettingsDocument {
             .unwrap_or(default)
     }
 
+    pub fn int_value(&self, key: &str, default: i64) -> i64 {
+        self.values
+            .get(key)
+            .and_then(Value::as_i64)
+            .unwrap_or(default)
+    }
+
     pub fn string_value(&self, key: &str) -> Option<&str> {
         self.values.get(key).and_then(Value::as_str)
     }
 
     pub fn set_bool(&mut self, key: &str, value: bool) -> io::Result<()> {
+        self.set_value(key, Value::Bool(value))
+    }
+
+    pub fn set_int(&mut self, key: &str, value: i64) -> io::Result<()> {
+        self.set_value(key, Value::Number(value.into()))
+    }
+
+    pub fn set_string(&mut self, key: &str, value: impl Into<String>) -> io::Result<()> {
+        self.set_value(key, Value::String(value.into()))
+    }
+
+    fn set_value(&mut self, key: &str, value: Value) -> io::Result<()> {
         if !self.writable {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
@@ -113,11 +132,11 @@ impl SettingsDocument {
             ));
         }
 
-        if self.bool_value(key, value) == value {
+        if self.values.get(key) == Some(&value) {
             return Ok(());
         }
 
-        let previous = self.values.insert(key.to_owned(), Value::Bool(value));
+        let previous = self.values.insert(key.to_owned(), value);
         if let Err(error) = self.save() {
             match previous {
                 Some(previous) => {
@@ -236,6 +255,32 @@ mod tests {
             Some(&serde_json::json!({ "mode": "preserve" }))
         );
         assert!(path.with_file_name("settings.json.bak").exists());
+    }
+
+    #[test]
+    fn writes_native_recording_preferences_without_dropping_unknown_keys() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("settings.json");
+        fs::write(
+            &path,
+            r#"{"recordingMode":"Buffer","replayBufferDuration":45,"futureSetting":"kept"}"#,
+        )
+        .expect("write settings fixture");
+
+        let mut settings = SettingsDocument::load_from_path(&path);
+        assert_eq!(settings.string_value("recordingMode"), Some("Buffer"));
+        assert_eq!(settings.int_value("replayBufferDuration", 30), 45);
+        settings
+            .set_string("recordingMode", "Hybrid")
+            .expect("save recording mode");
+        settings
+            .set_int("replayBufferDuration", 120)
+            .expect("save buffer duration");
+
+        let reloaded = SettingsDocument::load_from_path(path);
+        assert_eq!(reloaded.string_value("recordingMode"), Some("Hybrid"));
+        assert_eq!(reloaded.int_value("replayBufferDuration", 30), 120);
+        assert_eq!(reloaded.string_value("futureSetting"), Some("kept"));
     }
 
     #[test]

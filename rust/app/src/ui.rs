@@ -86,6 +86,8 @@ pub struct UiState {
     pub power_monitor_error: Option<String>,
     pub last_power_event: Option<PowerEvent>,
     pub obs_runtime: ObsRuntimeService,
+    replay_buffer_duration_draft: i64,
+    replay_buffer_max_size_draft: i64,
     playback: PlaybackService,
     editor: EditorState,
 }
@@ -139,6 +141,11 @@ impl UiState {
         media_library: MediaLibrary,
         library_loading: bool,
     ) -> Self {
+        let replay_buffer_duration_draft =
+            settings.int_value("replayBufferDuration", 30).clamp(5, 600);
+        let replay_buffer_max_size_draft = settings
+            .int_value("replayBufferMaxSize", 1000)
+            .clamp(100, 5000);
         Self {
             page: Page::Replay,
             settings,
@@ -148,6 +155,8 @@ impl UiState {
             power_monitor_error: None,
             last_power_event: None,
             obs_runtime: ObsRuntimeService::default(),
+            replay_buffer_duration_draft,
+            replay_buffer_max_size_draft,
             playback: PlaybackService::default(),
             editor: EditorState::default(),
         }
@@ -907,12 +916,120 @@ fn draw_settings_page(ui: &mut egui::Ui, state: &mut UiState) {
         card(&mut columns[1], |ui| {
             section_title(ui, "Capture and storage");
             ui.add_space(8.0);
-            ui.label(RichText::new("Recording mode, codecs, devices, game integrations, and storage rules are being connected to the Rust service layer.").color(MUTED));
+            let current_mode = state
+                .settings
+                .string_value("recordingMode")
+                .unwrap_or("Hybrid")
+                .to_owned();
+            let mut recording_mode = current_mode.clone();
+            let mode_label = match current_mode.as_str() {
+                "Session" => "Session recording",
+                "Buffer" => "Replay buffer",
+                "Hybrid" => "Hybrid (session + buffer)",
+                _ => "Choose a recording mode",
+            };
+            ui.add_enabled_ui(state.settings.is_writable(), |ui| {
+                egui::ComboBox::from_label("Recording mode")
+                    .selected_text(mode_label)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(
+                            &mut recording_mode,
+                            "Hybrid".to_owned(),
+                            "Hybrid (session + buffer)",
+                        );
+                        ui.selectable_value(
+                            &mut recording_mode,
+                            "Session".to_owned(),
+                            "Session recording",
+                        );
+                        ui.selectable_value(
+                            &mut recording_mode,
+                            "Buffer".to_owned(),
+                            "Replay buffer",
+                        );
+                    });
+            });
+            if recording_mode != current_mode {
+                if let Err(save_error) = state.settings.set_string("recordingMode", recording_mode)
+                {
+                    state.settings_error = Some(format!("Could not save settings: {save_error}"));
+                } else {
+                    state.settings_error = None;
+                }
+            }
+
+            ui.add_space(8.0);
+            let mode_description = match state.settings.string_value("recordingMode") {
+                Some("Session") => "Save each game session as a recording.",
+                Some("Buffer") => "Keep a rolling replay buffer and save clips on demand.",
+                _ => "Record game sessions and keep replay clips available.",
+            };
+            ui.label(RichText::new(mode_description).color(MUTED));
+            ui.add_space(8.0);
+            settings_toggle(
+                ui,
+                &mut state.settings,
+                &mut state.settings_error,
+                "Always-on replay buffer",
+                "alwaysOnReplayBuffer",
+                false,
+            );
+            settings_int_slider(
+                ui,
+                &mut state.settings,
+                &mut state.settings_error,
+                &mut state.replay_buffer_duration_draft,
+                "Replay buffer duration (seconds)",
+                "replayBufferDuration",
+                5..=600,
+            );
+            settings_int_slider(
+                ui,
+                &mut state.settings,
+                &mut state.settings_error,
+                &mut state.replay_buffer_max_size_draft,
+                "Replay buffer max size (MB)",
+                "replayBufferMaxSize",
+                100..=5000,
+            );
+            settings_toggle(
+                ui,
+                &mut state.settings,
+                &mut state.settings_error,
+                "Clear buffer after saving",
+                "clearReplayBufferAfterSave",
+                true,
+            );
+            ui.add_space(8.0);
+            ui.label(RichText::new("Input devices, video quality, and game-specific overrides are not editable in this panel yet.").color(MUTED));
             ui.add_space(14.0);
             ui.label(RichText::new("Settings file").size(11.0).strong().color(Color32::WHITE));
             ui.label(RichText::new(state.settings.path().display().to_string()).size(11.0).color(MUTED));
         });
     });
+}
+
+fn settings_int_slider(
+    ui: &mut egui::Ui,
+    settings: &mut SettingsDocument,
+    error: &mut Option<String>,
+    draft: &mut i64,
+    label: &str,
+    key: &str,
+    range: std::ops::RangeInclusive<i64>,
+) {
+    let response = ui.add_enabled(
+        settings.is_writable(),
+        egui::Slider::new(draft, range).text(label),
+    );
+    let pointer_down = ui.ctx().input(|input| input.pointer.any_down());
+    if response.drag_stopped() || (response.changed() && !pointer_down) {
+        if let Err(save_error) = settings.set_int(key, *draft) {
+            *error = Some(format!("Could not save settings: {save_error}"));
+        } else {
+            *error = None;
+        }
+    }
 }
 
 fn settings_toggle(
@@ -1122,5 +1239,38 @@ mod tests {
                 .expect("parse saved settings");
         assert_eq!(written["futureSetting"]["enabled"], true);
         assert_eq!(written["receiveBetaUpdates"], true);
+    }
+
+    #[test]
+    fn settings_page_exposes_native_recording_and_replay_preferences() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("settings.json");
+        fs::write(
+            &path,
+            r#"{"recordingMode":"Buffer","replayBufferDuration":45,"replayBufferMaxSize":1500,"alwaysOnReplayBuffer":false}"#,
+        )
+        .expect("write settings fixture");
+        let settings = SettingsDocument::load_from_path(&path);
+        let mut harness = Harness::new_ui_state(render_ui, UiState::new(settings));
+        harness.get_by_label("Settings").click();
+        harness.run();
+
+        harness.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Recording mode");
+        assert_eq!(
+            harness.state().settings.string_value("recordingMode"),
+            Some("Buffer")
+        );
+        harness.get_by_role_and_label(
+            egui::accesskit::Role::Slider,
+            "Replay buffer duration (seconds)",
+        );
+        harness.get_by_role_and_label(egui::accesskit::Role::Slider, "Replay buffer max size (MB)");
+        assert_eq!(
+            harness
+                .get_by_label("Always-on replay buffer")
+                .accesskit_node()
+                .toggled(),
+            Some(Toggled::False)
+        );
     }
 }

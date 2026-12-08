@@ -126,3 +126,12 @@ The native app now initializes the same idle OBS baseline as the C# service: 64Ã
 - Local app gates passed: Clippy with warnings denied, 25 tests, and Windows MSVC target check/Clippy.
 - The runtime bootstrap workflow for commit `69ebbca` reached the packaged OBS 32.2.2 smoke and passed; that smoke intentionally does not reset video/audio because the hosted Windows runner has no hardware capture/display validation.
 - Runtime canvas/audio initialization still needs a Windows machine with the supported graphics stack. Source creation, capture fallback, encoders, recording/replay outputs, HDR, and multi-track recording remain open.
+
+## Twelfth checkpoint â€” native recording preferences
+
+The native Settings page now exposes the existing global `recordingMode`, `replayBufferDuration`, `replayBufferMaxSize`, `alwaysOnReplayBuffer`, and `clearReplayBufferAfterSave` settings. It writes the same JSON property names and string enum values as Segra, preserves unknown properties, and keeps buffer duration and size within the ranges used by the frontend. This is settings compatibility work only: these values do not yet drive OBS sources, recording, or replay-buffer outputs.
+
+- `cargo fmt` and all 27 native app tests passed, including settings persistence with unknown keys and accessible recording/replay controls.
+- The focused UI test checks the native combo box, sliders, and buffer toggle. Settings persistence is tested separately through the settings document API.
+- Full `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed hotkey broker smoke, native formatting/Clippy, and 27 app tests.
+- The previous pushed OBS idle-canvas checkpoint passed GitHub Actions run `48044920834` on Windows and Linux. This in-progress settings checkpoint still needs Windows-target validation, push, and its own CI run.

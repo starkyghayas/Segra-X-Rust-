@@ -2,7 +2,7 @@
 
 ## Goal
 
-Replace Segra's C# desktop backend and React/WebView UI with a native Rust desktop application. Preserve all current Windows features first, preserve existing settings, media/content formats, and local message protocols, and plan Linux support after the Windows milestone. Keep the original source as reference until the user approves cutover.
+Replace Segra's C# desktop backend and React/WebView UI with a native Rust desktop application. Preserve all current Windows features first while retaining Linux support, and preserve existing settings, media/content formats, and local message protocols. Keep the original source as reference until the user approves cutover.
 
 ## Decisions
 
@@ -18,6 +18,7 @@ The user answered the OBS version question with “segra compatibility list”; 
 - The original Windows target cross-built on this Linux host with .NET SDK 10.0.404 using RuntimeIdentifier=win-x64. The native Windows UI, OBS, playback, privileged hotkeys, devices, OCR, and HDR cannot run on this host.
 - The original C# and TypeScript applications remain the active release path. The new `rust/app` crate is a native eframe shell; the hotkey broker calls Rust for poller state. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust ports/scaffolds. `rust/PORT_MAP.md` is the C# root map (3/51 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
 - `rust/app/src/obs_runtime.rs` owns the pinned OBS 32.2.2 startup/module-load/shutdown sequence on one worker thread. It accepts only the upstream `32.2.2` and bundled `32.2.2-segra` version strings; the latter is what Segra's pinned archive reports. The native app now configures Segra's 64×36, 2 FPS idle canvas and 44.1 kHz stereo base audio. Recording/replay outputs, source setup, and Windows hardware validation remain open.
+- The native Settings page now edits and persists the global recording mode, replay-buffer duration/size, always-on buffer, and clear-after-save preferences while retaining unknown settings. These preferences are not yet connected to libobs recording or replay outputs.
 
 ## Gate
 
