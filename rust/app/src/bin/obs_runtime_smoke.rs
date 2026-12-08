@@ -12,6 +12,11 @@ fn main() -> Result<(), String> {
                 println!("OBS runtime bootstrap passed for OBS {version}.");
                 return Ok(());
             }
+            ObsRuntimeStatus::CanvasReady { .. } => {
+                return Err(
+                    "OBS bootstrap smoke unexpectedly configured the capture canvas".to_owned(),
+                );
+            }
             ObsRuntimeStatus::Failed(error) => return Err(error),
             ObsRuntimeStatus::Stopped => return Err("OBS runtime worker stopped early".to_owned()),
             ObsRuntimeStatus::NotStarted | ObsRuntimeStatus::Starting => {

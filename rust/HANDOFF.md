@@ -110,11 +110,19 @@ The playback service uses a null video output in this prototype. It does not yet
 
 ## Tenth checkpoint — OBS 32.2.2 runtime bootstrap
 
-`rust/app/src/obs_runtime.rs` now opens the runtime beside the Windows app, rejects any OBS version other than 32.2.2, calls `obs_startup`, registers OBS data/module paths, loads modules, and shuts down on the same worker thread that owns the library. The replay page reports startup/missing-runtime status and does not say capture is active. A Windows-only smoke binary exercises startup and shutdown against the pinned OBS bundle. The Windows job fetches only that LFS object, packages it with the app, runs the smoke, and uploads the runnable integration bundle.
+`rust/app/src/obs_runtime.rs` opens the runtime beside the Windows app, accepts only upstream OBS `32.2.2` or Segra's pinned `32.2.2-segra` label, calls `obs_startup`, registers OBS data/module paths, loads modules, and shuts down on the same worker thread that owns the library. The replay page reports startup/missing-runtime status and does not say capture is active. A Windows-only smoke binary exercises startup and shutdown against the pinned OBS bundle. The Windows job fetches only that LFS object, packages it with the app, runs the smoke, and uploads the runnable integration bundle.
 
 - Local Linux `cargo check` passed after adding the runtime service; runtime execution is unavailable on this host because OBS 32.2.2 is a Windows bundle.
 - `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed broker smoke, Clippy, formatting, and 19 app tests. After adding the replay-status UI assertion, app Clippy and all 20 app tests passed again.
-- `cargo check` and Clippy passed for `x86_64-pc-windows-msvc`, including the OBS smoke binary. The Windows runtime smoke and artifact build are configured in Actions and will run after the checkpoint is pushed.
+- `cargo check` and Clippy passed for `x86_64-pc-windows-msvc`, including the OBS smoke binary. GitHub Actions run `48042410493` passed on commit `69ebbca`: Windows startup/shutdown smoke and Linux native build both passed. Artifacts `segra-native-windows-x64` (122,524,143 bytes) and `segra-native-linux-x64` (4,513,131 bytes) were uploaded.
 - Rust unit tests cover status labeling, symbol-name handling, and `%module%` path validation.
-- This milestone initializes libobs and loads modules only. It does not configure `obs_video_info`/`obs_audio_info`, create capture sources, build recording outputs, enable replay saves, or implement HDR/multi-track recording. Those APIs stay out of the FFI until a Windows runtime gate can validate the exact ABI.
+- At that checkpoint, libobs startup and module loading were tested, but `obs_video_info`/`obs_audio_info`, capture sources, recording outputs, replay saves, and HDR/multi-track recording were still open.
 - The Windows upload now contains the app and OBS runtime DLL/plugin/data bundle; release signing, Velopack packaging, and UI/media/hardware tests remain open.
+
+## Eleventh checkpoint — OBS idle canvas and audio
+
+The native app now initializes the same idle OBS baseline as the C# service: 64×36 NV12 video at 2 FPS, bilinear scaling, default SDR color/range, and 44.1 kHz stereo audio. It uses the exact OBS 32.2.2 `obs_video_info` and `obs_audio_info` layouts through the existing worker-owned dynamic FFI, initializes Windows COM in MTA mode before libobs, applies the video/audio configuration before loading modules, and restores the SDR white and HDR peak defaults after video reset. The replay page reports the idle canvas/audio separately and continues to say that sources, outputs, recording, and replay buffer are not ready.
+
+- Local app gates passed: Clippy with warnings denied, 25 tests, and Windows MSVC target check/Clippy.
+- The runtime bootstrap workflow for commit `69ebbca` reached the packaged OBS 32.2.2 smoke and passed; that smoke intentionally does not reset video/audio because the hosted Windows runner has no hardware capture/display validation.
+- Runtime canvas/audio initialization still needs a Windows machine with the supported graphics stack. Source creation, capture fallback, encoders, recording/replay outputs, HDR, and multi-track recording remain open.

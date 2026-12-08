@@ -17,7 +17,7 @@ The user answered the OBS version question with “segra compatibility list”; 
 - Rust Anything still lists 189 backend and 56 frontend obligations for the whole app; app-wide behavior remains open. Ported unit recordings cover `clampInt` (243), Models predicates (1,400), Authenticode (356), HotkeyProtocol (30), and hotkey poller state (231).
 - The original Windows target cross-built on this Linux host with .NET SDK 10.0.404 using RuntimeIdentifier=win-x64. The native Windows UI, OBS, playback, privileged hotkeys, devices, OCR, and HDR cannot run on this host.
 - The original C# and TypeScript applications remain the active release path. The new `rust/app` crate is a native eframe shell; the hotkey broker calls Rust for poller state. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust ports/scaffolds. `rust/PORT_MAP.md` is the C# root map (3/51 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
-- `rust/app/src/obs_runtime.rs` now owns the pinned OBS 32.2.2 startup/module-load/shutdown sequence on one worker thread. It accepts only the upstream `32.2.2` and bundled `32.2.2-segra` version strings; the latter is what Segra's pinned archive reports. The Windows CI job fetches only that LFS bundle, smoke-tests the native FFI, and uploads the app with that runtime. Video/audio initialization, recording/replay outputs, source setup, and the Windows UI/hardware path remain open.
+- `rust/app/src/obs_runtime.rs` owns the pinned OBS 32.2.2 startup/module-load/shutdown sequence on one worker thread. It accepts only the upstream `32.2.2` and bundled `32.2.2-segra` version strings; the latter is what Segra's pinned archive reports. The native app now configures Segra's 64×36, 2 FPS idle canvas and 44.1 kHz stereo base audio. Recording/replay outputs, source setup, and Windows hardware validation remain open.
 
 ## Gate
 
@@ -37,7 +37,7 @@ The user answered the OBS version question with “segra compatibility list”; 
 5. Build the Windows platform layer using the researched windows/WASAPI APIs; retain the separate signed UIAccess hotkey broker behavior.
 6. Prototype libmpv inside eframe and verify simultaneous track mixing, per-track controls, seeking/rate behavior, and renderer interop before integrating the editor.
 7. Port all six pages and the video editor interactions to eframe/egui, using the existing settings, content, and local protocol compatibility requirements.
-8. In progress: retain libobs at OBS 32.2.2 and the current FFmpeg command/binary contract. Native startup and module loading are wired; gate video/audio setup, capture sources, replay buffer, HDR, multi-track recording, clipping, thumbnails, and updates on Windows.
+8. In progress: retain libobs at OBS 32.2.2 and the current FFmpeg command/binary contract. Native startup, idle video/audio, and module loading are wired; gate capture sources, replay buffer, HDR, multi-track recording, clipping, thumbnails, and updates on Windows.
 9. Build the Windows Velopack package and signing path. Revisit Linux implementation and packaging after the Windows checkpoint.
 
 ## First unit checkpoint
@@ -243,8 +243,8 @@ Frontend units from a separate TypeScript analysis. The analyzer's keep state is
 
 ## Open risks
 
-- `libobs-wrapper` is not used because its published crate targets OBS 32.1. The current runtime code uses a narrow dynamic FFI surface verified against the OBS 32.2.2 header. Do not add versioned OBS structs or output/source calls until their ABI and behavior have a Windows runtime gate.
-- The OBS bootstrap is not capture parity: the native app does not yet set video/audio modes, create scenes/sources, start recording, or save replay buffers. Treat the packaged Windows artifact as an integration build, not a finished recorder.
+- `libobs-wrapper` is not used because its published crate targets OBS 32.1. The current runtime code uses a narrow dynamic FFI surface and exact 32.2.2 `obs_video_info`/`obs_audio_info` layouts checked against the OBS headers. Output/source calls still need an ABI and behavior gate on Windows.
+- The OBS bootstrap is not capture parity: the native app sets only its 64×36, 2 FPS idle canvas and 44.1 kHz stereo base audio; it does not create scenes/sources, start recording, or save replay buffers. Treat the packaged Windows artifact as an integration build, not a finished recorder.
 - libmpv is approved and has an audio-only eframe editor prototype with a Linux runtime smoke test in CI. Representative media, live multi-track mixing, embedded video rendering, and redistributable runtime packaging remain gates; any switch to GStreamer returns to the user.
 - A Windows runner is required for the native app and hardware-specific gates. This Linux host can cross-build the original Windows target but cannot execute it.
 - No original tests or recorded cases exist. Unit behavior must be recorded before each port; application obligations remain open until a case exercises them or the user makes a recorded decision.

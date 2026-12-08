@@ -196,7 +196,7 @@ impl SegraApp {
         let settings = SettingsDocument::load();
         let scan_settings = settings.clone();
         let mut state = UiState::loading(settings);
-        state.obs_runtime.initialize();
+        state.obs_runtime.initialize_capture();
         state.set_repaint_context(context.clone());
         let (sender, media_loader) = mpsc::channel();
         let repaint_context = context.clone();
@@ -401,7 +401,9 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
                 ui.label(RichText::new(obs_status.message()).color(MUTED));
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let pill = if obs_status.is_initialized() {
+                let pill = if matches!(&obs_status, ObsRuntimeStatus::CanvasReady { .. }) {
+                    "Idle canvas ready"
+                } else if obs_status.is_initialized() {
                     "OBS runtime loaded"
                 } else if matches!(&obs_status, ObsRuntimeStatus::Starting) {
                     "Starting OBS"
@@ -418,7 +420,9 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.label(RichText::new("REC").size(26.0).strong().color(ACCENT));
             ui.add_space(6.0);
             ui.label(
-                RichText::new(if obs_status.is_initialized() {
+                RichText::new(if matches!(&obs_status, ObsRuntimeStatus::CanvasReady { .. }) {
+                    "OBS idle canvas is ready"
+                } else if obs_status.is_initialized() {
                     "OBS runtime is ready"
                 } else {
                     "OBS capture runtime"
@@ -430,7 +434,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.add_space(4.0);
             ui.label(
                 RichText::new(
-                    "Runtime bootstrap is connected. Recording, replay-buffer, video, and audio graph controls are still in progress.",
+                    "The native app now initializes Segra's 64×36, 2 FPS OBS idle canvas and 44.1 kHz stereo audio. Capture sources, recording outputs, and replay-buffer controls are still in progress.",
                 )
                 .color(MUTED),
             );
@@ -441,7 +445,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ObsRuntimeStatus::Failed(_) | ObsRuntimeStatus::NotStarted
         ) && ui.button("Retry OBS startup").clicked()
         {
-            state.obs_runtime.initialize();
+            state.obs_runtime.initialize_capture();
         }
     });
     ui.add_space(18.0);
@@ -472,7 +476,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
         card(&mut columns[1], |ui| {
             section_title(ui, "Capture setup");
             ui.add_space(10.0);
-            ui.label(RichText::new("The native integration targets Segra's pinned OBS 32.2.2 runtime. Recording outputs, replay buffer, and hotkey integration are still open.").color(MUTED));
+            ui.label(RichText::new("The native integration targets Segra's pinned OBS 32.2.2 runtime. Capture sources, recording outputs, replay buffer, and hotkey integration are still open.").color(MUTED));
         });
     });
 }
@@ -1018,7 +1022,7 @@ mod tests {
         let harness = Harness::new_ui_state(render_ui, UiState::default());
         harness.get_by_label("OBS runtime has not been started");
         harness.get_by_label("Retry OBS startup");
-        harness.get_by_label("Runtime bootstrap is connected. Recording, replay-buffer, video, and audio graph controls are still in progress.");
+        harness.get_by_label("The native app now initializes Segra's 64×36, 2 FPS OBS idle canvas and 44.1 kHz stereo audio. Capture sources, recording outputs, and replay-buffer controls are still in progress.");
     }
 
     #[test]
