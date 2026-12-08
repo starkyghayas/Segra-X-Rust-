@@ -7,6 +7,208 @@ use serde_json::{Value, json};
 
 pub mod port;
 
+use std::collections::HashSet;
+use std::sync::Mutex;
+
+/// Maximum shape accepted by Segra's hotkey pipe protocol.
+const MAX_HOTKEY_BINDINGS: usize = 64;
+const MAX_HOTKEY_KEYS: usize = MAX_HOTKEY_BINDINGS * u8::MAX as usize;
+
+/// Opaque state owned by one C# hotkey poller instance.
+pub struct HotkeyPollerHandle {
+    state: Mutex<port::PollerState>,
+}
+
+/// Creates a native hotkey state handle.
+// SAFETY: the C symbol has no pointer input and returns a handle owned by the caller.
+#[unsafe(no_mangle)]
+pub extern "C" fn segra_hotkey_poller_new() -> *mut HotkeyPollerHandle {
+    Box::into_raw(Box::new(HotkeyPollerHandle {
+        state: Mutex::new(port::PollerState::default()),
+    }))
+}
+
+/// Releases a handle created by `segra_hotkey_poller_new`.
+///
+/// # Safety
+/// `handle` must be null or a live pointer returned by `segra_hotkey_poller_new`, with no other
+/// call using that handle concurrently. It may be freed only once.
+// SAFETY: callers must uphold the handle contract documented above.
+#[unsafe(no_mangle)]
+// SAFETY: callers must uphold the pointer validity and ownership contract documented above.
+pub unsafe extern "C" fn segra_hotkey_poller_free(handle: *mut HotkeyPollerHandle) {
+    if !handle.is_null() {
+        // SAFETY: the caller guarantees this is a live, uniquely freed handle.
+        drop(unsafe { Box::from_raw(handle) });
+    }
+}
+
+/// Replaces bindings and seeds their edge state from the currently held virtual keys.
+///
+/// Offsets has `binding_count + 1` entries and describes each binding's range in `keys`.
+/// Returns zero on success, 1 for a null handle, 2 for invalid lengths or pointers, and 3 for a
+/// poisoned state lock.
+///
+/// # Safety
+/// Every nonempty array pointer must reference the declared number of initialized `i32` values
+/// for the duration of this call. `handle` must be null or a live handle returned by
+/// `segra_hotkey_poller_new`.
+// SAFETY: callers must uphold the array and handle contract documented above.
+#[unsafe(no_mangle)]
+// SAFETY: callers must uphold the pointer validity contract documented above.
+pub unsafe extern "C" fn segra_hotkey_poller_set_bindings(
+    handle: *mut HotkeyPollerHandle,
+    ids: *const i32,
+    binding_count: i32,
+    offsets: *const i32,
+    offsets_count: i32,
+    keys: *const i32,
+    key_count: i32,
+    initially_down: *const i32,
+    initially_down_count: i32,
+) -> i32 {
+    if handle.is_null() {
+        return 1;
+    }
+    if binding_count < 0
+        || binding_count as usize > MAX_HOTKEY_BINDINGS
+        || key_count < 0
+        || key_count as usize > MAX_HOTKEY_KEYS
+        || initially_down_count < 0
+        || initially_down_count as usize > MAX_HOTKEY_KEYS
+        || offsets_count != binding_count + 1
+    {
+        return 2;
+    }
+
+    // SAFETY: the function contract requires each pointer to cover its length.
+    let Some(ids) = (unsafe { ffi_slice(ids, binding_count) }) else {
+        return 2;
+    };
+    // SAFETY: the function contract requires each pointer to cover its length.
+    let Some(offsets) = (unsafe { ffi_slice(offsets, offsets_count) }) else {
+        return 2;
+    };
+    // SAFETY: the function contract requires each pointer to cover its length.
+    let Some(keys) = (unsafe { ffi_slice(keys, key_count) }) else {
+        return 2;
+    };
+    // SAFETY: the function contract requires each pointer to cover its length.
+    let Some(initially_down) = (unsafe { ffi_slice(initially_down, initially_down_count) }) else {
+        return 2;
+    };
+
+    if offsets.first() != Some(&0)
+        || offsets.last() != Some(&key_count)
+        || offsets.windows(2).any(|pair| {
+            pair[0] < 0
+                || pair[1] < pair[0]
+                || pair[1] > key_count
+                || pair[1] - pair[0] > i32::from(u8::MAX)
+        })
+    {
+        return 2;
+    }
+
+    let bindings = ids
+        .iter()
+        .enumerate()
+        .map(|(index, id)| {
+            let start = offsets[index] as usize;
+            let end = offsets[index + 1] as usize;
+            (*id, keys[start..end].to_vec())
+        })
+        .collect();
+    let down = initially_down.iter().copied().collect::<HashSet<_>>();
+
+    // SAFETY: handle is non-null and the caller guarantees it is a live handle.
+    let Some(handle) = (unsafe { handle.as_ref() }) else {
+        return 1;
+    };
+    let Ok(mut state) = handle.state.lock() else {
+        return 3;
+    };
+    state.set_bindings(bindings, &down);
+    0
+}
+
+/// Evaluates one poll tick using the currently held virtual keys.
+///
+/// Returns zero on success, 1 for a null handle, 2 for invalid lengths or pointers, and 3 for a
+/// poisoned state lock. On success, `fired` is 1 and `fired_id` is set when a binding fires.
+///
+/// # Safety
+/// Every nonempty array pointer must reference the declared number of initialized `i32` values
+/// for the duration of this call. Both output pointers must be writable. `handle` must be null or
+/// a live handle returned by `segra_hotkey_poller_new`.
+// SAFETY: callers must uphold the pointer contract documented above.
+#[unsafe(no_mangle)]
+// SAFETY: callers must uphold the array, output, and handle contract documented above.
+pub unsafe extern "C" fn segra_hotkey_poller_tick(
+    handle: *mut HotkeyPollerHandle,
+    down_keys: *const i32,
+    down_count: i32,
+    fired_id: *mut i32,
+    fired: *mut i32,
+) -> i32 {
+    if handle.is_null() {
+        return 1;
+    }
+    if down_count < 0
+        || down_count as usize > MAX_HOTKEY_KEYS
+        || fired_id.is_null()
+        || fired.is_null()
+    {
+        return 2;
+    }
+    // SAFETY: the function contract requires this pointer to cover down_count values.
+    let Some(down_keys) = (unsafe { ffi_slice(down_keys, down_count) }) else {
+        return 2;
+    };
+    // SAFETY: the function contract requires both output pointers to be writable.
+    unsafe {
+        *fired_id = 0;
+        *fired = 0;
+    }
+    // SAFETY: handle is non-null and the caller guarantees it is a live handle.
+    let Some(handle) = (unsafe { handle.as_ref() }) else {
+        return 1;
+    };
+    let Ok(mut state) = handle.state.lock() else {
+        return 3;
+    };
+    let down = down_keys.iter().copied().collect::<HashSet<_>>();
+    if let Some(id) = state.tick(&down) {
+        // SAFETY: the function contract requires both output pointers to be writable.
+        unsafe {
+            *fired_id = id;
+            *fired = 1;
+        }
+    }
+    0
+}
+
+/// Builds a slice from an FFI pointer after its public caller has validated the pointer contract.
+///
+/// # Safety
+/// When `count` is positive, `ptr` must reference `count` initialized values for the returned
+/// lifetime. Negative counts and null nonempty pointers are rejected.
+// SAFETY: the caller must uphold the slice validity contract documented above.
+unsafe fn ffi_slice<'a, T>(ptr: *const T, count: i32) -> Option<&'a [T]> {
+    if count < 0 {
+        return None;
+    }
+    let count = count as usize;
+    if count == 0 {
+        return Some(&[]);
+    }
+    if ptr.is_null() {
+        return None;
+    }
+    // SAFETY: the caller of this helper guarantees pointer validity and length.
+    Some(unsafe { std::slice::from_raw_parts(ptr, count) })
+}
+
 /// Argument `i`, decoded from JSON into the port's parameter type.
 fn arg<T: serde::de::DeserializeOwned>(args: &[Value], i: usize) -> Result<T, String> {
     serde_json::from_value(args.get(i).cloned().unwrap_or(Value::Null))
@@ -135,5 +337,78 @@ pub unsafe extern "C" fn rust_anything_free(ptr: *mut c_char) {
     if !ptr.is_null() {
         // SAFETY: `ptr` was made by `CString::into_raw` in `rust_anything_call` (see above).
         drop(unsafe { CString::from_raw(ptr) });
+    }
+}
+
+#[cfg(test)]
+mod ffi_tests {
+    use super::*;
+
+    #[test]
+    fn native_ffi_preserves_specificity_and_rising_edges() {
+        let handle = segra_hotkey_poller_new();
+        let ids = [10, 20];
+        let offsets = [0, 1, 3];
+        let keys = [65, 65, 17];
+        let initially_down: [i32; 0] = [];
+
+        // SAFETY: all arrays remain live and match the lengths passed to the FFI function.
+        let status = unsafe {
+            segra_hotkey_poller_set_bindings(
+                handle,
+                ids.as_ptr(),
+                ids.len() as i32,
+                offsets.as_ptr(),
+                offsets.len() as i32,
+                keys.as_ptr(),
+                keys.len() as i32,
+                initially_down.as_ptr(),
+                initially_down.len() as i32,
+            )
+        };
+        assert_eq!(status, 0);
+
+        let down = [65, 17, 90];
+        let mut fired_id = 0;
+        let mut fired = 0;
+        // SAFETY: handle is live, the input array and output slots cover their declared sizes.
+        let status = unsafe {
+            segra_hotkey_poller_tick(
+                handle,
+                down.as_ptr(),
+                down.len() as i32,
+                &mut fired_id,
+                &mut fired,
+            )
+        };
+        assert_eq!((status, fired, fired_id), (0, 1, 20));
+
+        // SAFETY: handle is live, the empty input is declared length zero, and output slots are writable.
+        let status = unsafe {
+            segra_hotkey_poller_tick(
+                handle,
+                initially_down.as_ptr(),
+                0,
+                &mut fired_id,
+                &mut fired,
+            )
+        };
+        assert_eq!((status, fired), (0, 0));
+
+        let pressed_again = [65, 17];
+        // SAFETY: handle is live, the input array and output slots cover their declared sizes.
+        let status = unsafe {
+            segra_hotkey_poller_tick(
+                handle,
+                pressed_again.as_ptr(),
+                pressed_again.len() as i32,
+                &mut fired_id,
+                &mut fired,
+            )
+        };
+        assert_eq!((status, fired, fired_id), (0, 1, 20));
+
+        // SAFETY: this is the live, uniquely owned handle allocated above, and no calls remain active.
+        unsafe { segra_hotkey_poller_free(handle) };
     }
 }

@@ -12,16 +12,16 @@ The user answered the OBS version question with “segra compatibility list”; 
 
 ## Current measured state
 
-- C# analyzer: 130 source files, 35,845 LOC, 50 units, no original test files, three parser errors; 26 units ready and 24 caution.
+- C# analyzer: 131 source files, 35,948 LOC, 51 units, no original test files, three parser errors; 27 units ready and 24 caution.
 - TypeScript analyzer: 21 source files, 19,374 LOC, 92 UI files, 14 units, no test files; the analyzer labels 10 UI units as keep, overridden by the user's decision to replace the React UI.
 - Rust Anything still lists 189 backend and 56 frontend obligations for the whole app; app-wide behavior remains open. Ported unit recordings cover `clampInt` (243), Models predicates (1,400), Authenticode (356), HotkeyProtocol (30), and hotkey poller state (231).
 - The original Windows target cross-built on this Linux host with .NET SDK 10.0.404 using RuntimeIdentifier=win-x64. The native Windows UI, OBS, playback, privileged hotkeys, devices, OCR, and HDR cannot run on this host.
-- Original C# and TypeScript sources remain the application path except for the HotkeyPoller extraction/refactor described below. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust scaffolds. `rust/PORT_MAP.md` is the C# root map (3/50 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
+- Original C# and TypeScript sources remain the application path except for the HotkeyPoller extraction and Rust FFI integration described below. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust scaffolds. `rust/PORT_MAP.md` is the C# root map (3/51 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
 
 ## Gate
 
 - Run rust-anything record/build/diff/bench/gate for each bridgeable source unit. Keep the Rust Anything gate as the definition of done for each unit.
-- `rust/gate.sh` checks that the committed HotkeyProtocol reference vectors still match the original C# implementation, then runs every discovered unit gate. When `rust/app/Cargo.toml` exists, it also runs app formatting, Clippy, and tests; until then it reports that the native app/UI checks are pending.
+- `rust/gate.sh` checks that the committed HotkeyProtocol reference vectors still match the original C# implementation, runs every discovered unit gate, and runs a C# smoke through the Rust hotkey FFI. When `rust/app/Cargo.toml` exists, it also runs app formatting, Clippy, and tests; until then it reports that the native app/UI checks are pending.
 - Add Rust tests for native state, file-format, protocol, and player behavior.
 - Use egui_kittest for headless page and interaction tests, plus a Windows integration gate for window rendering, files/dialogs, signed hotkey broker, libobs, libmpv, audio devices, and representative media.
 - Rust Anything's app replay/front-door supports CLI and server behavior and does not exercise a desktop UI. Use the agreed unit and UI gates for the native desktop path; do not scaffold a server front door for Segra.
@@ -108,20 +108,22 @@ Keep this unit marked partial until a Windows run verifies an unsigned file and 
 
 ## Fifth unit checkpoint
 
-The user approved `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs`. Rust Anything cannot bridge its internal stateful class because it exports no functions, so the platform-independent state machine was extracted into `HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs`; the broker now delegates binding seeding, rising-edge tracking, and overlap priority to that core. Its deterministic `Replay` facade lets Rust Anything record the same logic. Physical `GetAsyncKeyState` polling remains in C#, and the Rust implementation remains a scaffold, not yet wired into the broker.
+The user asked to complete the port, authorizing continuation through the remaining migration checkpoints. Rust Anything cannot bridge the internal stateful `HotkeyPoller` class directly, so its C# behavior reference remains in `HotkeyPollerState.cs`. Production `HotkeyPoller.cs` samples physical key state through Win32 and delegates binding seeding, rising-edge tracking, and overlap priority to Rust through the `HotkeyPollerNative.cs` SafeHandle/FFI adapter. The broker project builds the Windows MSVC Rust DLL and copies it beside build and publish outputs.
 
 | Check | Result |
 | --- | --- |
 | Rust Anything recording | 231 cases; 0 threw |
 | Diff | 231/231 exact |
-| Rust tests | 5 tests, 7 assertions |
+| Rust tests | 6 Cargo tests pass, including a C ABI lifecycle/edge test; Rust Anything reports 5 port tests and 7 assertions |
 | Rust Anything gate | passed; formatting, Clippy, tests, build, size, API, behavior, and recorded cases green |
 | Behavior covered | binding seeding while keys are held, rising edges, one fire per press, most-specific overlap, unrelated held keys, empty bindings, ties, malformed traces |
-| Broker compile | Windows-target .NET build succeeded with 0 warnings and 0 errors (`PublishAot=false`) |
-| Full local gate | `rust/gate.sh` passed all five Rust Anything crates; native app/UI checks remain pending because `rust/app/Cargo.toml` does not exist |
+| Rust C ABI integration | C# smoke test passed on Linux using the Rust `cdylib`; injected key-state coverage includes overlap, repeated holds, release/repress, and binding-time seeding |
+| Broker compile | Windows-target .NET source build succeeded with 0 warnings and 0 errors (`PublishAot=false`); `cargo check --target x86_64-pc-windows-gnu` passed |
+| Full local gate | `rust/gate.sh` passed all five Rust Anything crates and the Rust-backed C# smoke; native app/UI checks remain pending because `rust/app/Cargo.toml` does not exist |
+| Windows native DLL | MSVC link/load smoke is configured in GitHub Actions and awaits the next push; this Linux host lacks `x86_64-w64-mingw32-gcc` |
 | Held-out inputs | skipped for this C# JSON-dispatcher bridge; the 231 recorded traces are checked |
 
-Keep this checkpoint partial until the Rust state machine is wired into the signed broker and exercised by a Windows hotkey integration gate.
+Keep this checkpoint partial until the Windows workflow builds and loads the MSVC DLL in the broker smoke harness. The native app UI and UIAccess packaging are still future gates.
 
 ## Unit inventory
 
@@ -173,8 +175,9 @@ Backend units from rust-anything analyze --whole-app:
 | HotkeyBroker/Segra.Hotkeys/Authenticode.cs | 0 | partial: Rust Anything gate and Windows-target compile pass; real Authenticode runtime vectors pending |
 | HotkeyBroker/Segra.Hotkeys/BrokerLog.cs | 0 | open |
 | HotkeyBroker/Segra.Hotkeys/BrokerServer.cs | 0 | open |
-| HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs | 0 | partial: delegates to extracted state core; Rust integration pending |
-| HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs | 0 | partial: Rust Anything gate passed 231/231; native broker integration pending |
+| HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs | 0 | partial: physical polling delegates to Rust FFI; Windows runtime smoke pending |
+| HotkeyBroker/Segra.Hotkeys/HotkeyPollerNative.cs | 0 | partial: SafeHandle/PInvoke adapter; Linux integration smoke passes, Windows DLL packaging smoke pending |
+| HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs | 0 | partial: C# Rust Anything reference gate passed 231/231; Rust C ABI is integrated into production broker |
 | HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs | 0 | partial: pipe-name bridge gated; Rust binary codec matches C# reference vectors; broker integration pending |
 | HotkeyBroker/Segra.Hotkeys/NativeMethods.cs | 0 | open |
 | HotkeyBroker/Segra.Hotkeys/Program.cs | 0 | open |
@@ -216,4 +219,4 @@ Frontend units from a separate TypeScript analysis. The analyzer's keep state is
 
 ## Checkpoint policy
 
-Use the default checkpoint after each migration wave. At each checkpoint, update this map and HANDOFF.md with completed units, gate/replay results, blockers, and the next claim. The original remains reference material until the user approves cutover.
+Use the default checkpoint after each migration wave. At each checkpoint, update this map and HANDOFF.md with completed units, gate/replay results, blockers, and the next claim. The user has directed us to complete the full port, so continue through the remaining units under that authorization. Keep the original as the behavior reference until the native app gates pass and cutover is reviewed.

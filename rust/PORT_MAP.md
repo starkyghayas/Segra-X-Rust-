@@ -1,6 +1,6 @@
 # Port map: Segra
 
-3 of 50 units have a Rust port; no original changed since it was recorded.
+3 of 51 units have a Rust port; no original changed since it was recorded.
 
 ## Ports
 
@@ -18,13 +18,14 @@ In the order `analyze` suggests.
 | --- | --- | ---: | ---: | ---: |
 | `HotkeyBroker/Segra.Hotkeys/Program.cs` | ready | 63 | 0 | 96 |
 | `Backend/Windows/Power/` | ready | 57 | 0 | 96 |
+| `HotkeyBroker/Segra.Hotkeys/HotkeyPollerNative.cs` | ready | 100 | 0 | 85 |
 | `Properties/` | ready | 61 | 0 | 92 |
 | `Backend/Games/GrandTheftAuto/` | ready | 20 | 0 | 96 |
 | `Backend/Games/RocketLeague/` | ready | 19 | 0 | 96 |
 | `Backend/Games/Wardogs/` | ready | 20 | 0 | 96 |
 | `Backend/Windows/WebView2/` | caution | 34 | 1 | 92 |
-| `HotkeyBroker/Segra.Hotkeys/BrokerServer.cs` | ready | 182 | 0 | 74 |
-| `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs` | ready | 18 | 0 | 95 |
+| `HotkeyBroker/Segra.Hotkeys/BrokerServer.cs` | ready | 183 | 0 | 74 |
+| `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs` | ready | 20 | 0 | 95 |
 | `HotkeyBroker/Segra.Hotkeys/NativeMethods.cs` | ready | 36 | 0 | 91 |
 | `Backend/Games/RunescapeDragonwilds/` | ready | 25 | 0 | 92 |
 | `Backend/Platform/` | ready | 98 | 0 | 79 |

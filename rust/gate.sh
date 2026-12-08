@@ -38,6 +38,11 @@ for config in "${port_configs[@]}"; do
   rust-anything gate "$(dirname "$config")"
 done
 
+hotkey_smoke_project="$repo_root/rust/hotkey-poller-rs/reference/HotkeyPollerSmoke.csproj"
+if [[ -f "$hotkey_smoke_project" ]]; then
+  dotnet run --project "$hotkey_smoke_project" --configuration Release
+fi
+
 app_manifest="$repo_root/rust/app/Cargo.toml"
 if [[ -f "$app_manifest" ]]; then
   cargo fmt --check --manifest-path "$app_manifest"

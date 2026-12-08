@@ -27,7 +27,7 @@ The user approved `Frontend/src/Models/` with end state `scaffold`. `rust/models
 ## Current state
 
 - `rust/MAP.md` is the agreed plan and checkpoint ledger; `rust/DECISIONS.md` contains accepted choices.
-- `rust/PORT_MAP.md` is generated from the Segra root and reports 3/50 C# units with a Rust port. `rust/frontend-map.json` snapshots the TypeScript unit map from `rust-anything map Frontend --crates rust --json` and reports 2/14 units with Rust ports.
+- `rust/PORT_MAP.md` is generated from the Segra root and reports 3/51 C# units with a Rust port. `rust/frontend-map.json` snapshots the TypeScript unit map from `rust-anything map Frontend --crates rust --json` and reports 2/14 units with Rust ports.
 - `Frontend/rust/audit.jsonl` is Rust Anything's audit log. It contains two initial red gates (missing local Clippy and size) followed by two passing runs; the final gate is green.
 - `rust-anything go` was attempted with the Windows-target .NET build command. The CLI reports that `go` does not run C# workloads yet and recommends `dotnet-trace` or an IDE profiler. The whole-app migration is using the approved plan and per-unit workflow instead.
 - The Windows build of the original app cross-compiles on this Linux host, but no Windows UI/media/hardware smoke test can run here.
@@ -60,18 +60,19 @@ The user approved `HotkeyBroker/Segra.Hotkeys/Authenticode.cs` with end state `s
 
 ## Fifth checkpoint
 
-The user approved `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs`. Since Rust Anything cannot bridge its internal stateful class directly, the state machine was extracted into `HotkeyPollerState.cs`, and the broker poller now delegates to it. Rust Anything bridges the `Replay` facade in that file, which calls the same state machine used by the broker. Physical key polling remains in C#; the Rust port is not wired into the broker yet.
+The user asked to complete the full port. Rust Anything cannot bridge the internal stateful `HotkeyPoller` class directly, so `HotkeyPollerState.cs` remains its C# behavior reference. Production `HotkeyPoller.cs` now calls the Rust state through `HotkeyPollerNative.cs`; Win32 key sampling remains in the broker.
 
 - Rust Anything recorded 231 traces; `diff` and `gate` matched all 231.
-- Rust gate: 5 tests, 7 assertions; formatting, Clippy, tests, build, size, API, and behavior pass. Held-out cases are skipped for C# JSON-dispatcher bridges.
-- The broker's Windows-target .NET build passed with 0 warnings and errors (`PublishAot=false`).
-- `rust/gate.sh` passed all five Rust Anything crates. `rust-anything map ... --check` passed for both the C# root and TypeScript frontend.
-- GitHub Actions run `48008107429` passed on commit `771b7f9`: both frontend unit roots are checkout-relative, all five Rust Anything gates passed, and the Windows job built the broker and passed the Authenticode tests. The earlier failures were from the two workspace-specific absolute roots.
+- The Rust crate passed 6 Cargo tests, including a C ABI lifecycle/edge test. Rust Anything reports 5 port tests and 7 assertions; held-out cases are skipped for this C# JSON-dispatcher bridge.
+- The Windows-target broker source build and GNU target `cargo check` pass locally. This workspace lacks the MinGW linker, so only the Windows runner can link the Windows DLL.
+- The Rust-backed C# smoke passed locally against `libhotkey_poller_rs.so`, and `rust/gate.sh` passed all five unit gates plus that smoke.
+- The broker project builds the MSVC Rust DLL and copies it into build and publish outputs. GitHub Actions runs the C# smoke against that DLL; this integration check awaits the next push.
+- GitHub Actions run `48008428005` passed on commit `4a487ea` before this FFI integration. It verified the prior unit gates, broker source build, and Authenticode tests.
 
-The public repository `https://github.com/starkyghayas/Segra-X-Rust-` contains commit `771b7f9` on `main`, including the HotkeyPoller state checkpoint and `.github/workflows/rust-build.yml`. The workflow runs Rust unit gates on Ubuntu and Windows-target checks. The native app and UI/media build stages remain pending until those components are implemented.
+The public repository `https://github.com/starkyghayas/Segra-X-Rust-` currently contains commit `4a487ea` on `main`; this native hotkey integration is staged locally. The native app and UI/media build stages remain open.
 
 ## Next step
 
-The HotkeyPoller state checkpoint is green, and the broker compiles for the Windows target. Real Authenticode behavior still needs signed-file tests on Windows. Native Models types/defaults and two retained helpers, Rust integration into the signed broker, and the desktop app remain open. Per the Rust Anything checkpoint workflow, wait for the user's approval before claiming the next unit.
+The hotkey state gate and local Rust FFI smoke are green. Push this integration and verify the Windows MSVC DLL smoke. Then continue the native Rust broker and app work under the user's instruction to complete the port; real Authenticode certificate fixtures still need Windows coverage.
 
 The native app, egui interaction tests, Windows UI/media integration job, backend migration, and final `rust-anything obligations --check` plus `app lift` remain outstanding.

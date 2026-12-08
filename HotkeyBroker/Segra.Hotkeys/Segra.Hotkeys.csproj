@@ -31,6 +31,21 @@
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <HotkeyPollerRustManifest>$(MSBuildThisFileDirectory)..\..\rust\hotkey-poller-rs\Cargo.toml</HotkeyPollerRustManifest>
+    <HotkeyPollerRustDll>$(MSBuildThisFileDirectory)..\..\rust\hotkey-poller-rs\target\x86_64-pc-windows-msvc\release\hotkey_poller_rs.dll</HotkeyPollerRustDll>
   </PropertyGroup>
+
+  <!-- The UIAccess broker owns the Rust hotkey state library and ships it beside the exe. -->
+  <Target Name="BuildHotkeyPollerRust" BeforeTargets="PrepareForBuild" Condition="'$(OS)' == 'Windows_NT'">
+    <Exec Command="cargo build --release --target x86_64-pc-windows-msvc --manifest-path &quot;$(HotkeyPollerRustManifest)&quot;" />
+  </Target>
+
+  <Target Name="CopyHotkeyPollerRustToOutput" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+    <Copy SourceFiles="$(HotkeyPollerRustDll)" DestinationFolder="$(OutDir)" />
+  </Target>
+
+  <Target Name="CopyHotkeyPollerRustToPublish" AfterTargets="Publish" Condition="'$(OS)' == 'Windows_NT'">
+    <Copy SourceFiles="$(HotkeyPollerRustDll)" DestinationFolder="$(PublishDir)" />
+  </Target>
 
 </Project>

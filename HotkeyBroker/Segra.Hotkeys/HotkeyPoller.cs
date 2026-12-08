@@ -1,29 +1,30 @@
 namespace Segra.Hotkeys;
 
 /// <summary>
-/// Polls the global key state and reports the id of a binding once per press (rising edge).
-///
-/// Unrelated held keys never block a match, but when two bindings overlap (e.g. F8 and Ctrl+F8)
-/// only the most specific one fires for a given press: within a single tick the binding with the
-/// most keys wins.
+/// Polls global key state in the UIAccess broker and delegates rising-edge matching to Rust.
+/// Unrelated held keys never block a match; the most specific overlapping binding wins.
 /// </summary>
-internal sealed class HotkeyPoller
+internal sealed class HotkeyPoller : IDisposable
 {
     private readonly Action<int> _onFired;
-    private readonly HotkeyPollerStateMachine _state = new();
+    private readonly Func<int, bool> _isKeyDown;
+    private readonly HotkeyPollerNative _state = new();
 
-    public HotkeyPoller(Action<int> onFired) => _onFired = onFired;
+    public HotkeyPoller(Action<int> onFired) : this(onFired, NativeMethods.IsKeyDown) { }
 
-    public void SetBindings(IReadOnlyList<KeyBinding> bindings)
+    internal HotkeyPoller(Action<int> onFired, Func<int, bool> isKeyDown)
     {
-        var next = bindings.Select(b => (b.Id, b.Keys)).ToArray();
-        _state.SetBindings(next, NativeMethods.IsKeyDown);
+        _onFired = onFired;
+        _isKeyDown = isKeyDown;
     }
+
+    public void SetBindings(IReadOnlyList<KeyBinding> bindings) => _state.SetBindings(bindings, _isKeyDown);
 
     public void Tick()
     {
-        int? fired = _state.Tick(NativeMethods.IsKeyDown);
-        if (fired is int id)
+        if (_state.Tick(_isKeyDown) is int id)
             _onFired(id);
     }
+
+    public void Dispose() => _state.Dispose();
 }

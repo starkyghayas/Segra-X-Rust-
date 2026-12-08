@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs" Link="HotkeyPoller.cs" />
+    <Compile Include="../../../HotkeyBroker/Segra.Hotkeys/HotkeyPollerNative.cs" Link="HotkeyPollerNative.cs" />
+    <Compile Include="../../../HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs" Link="HotkeyPollerState.cs" />
+    <Compile Include="../../../HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs" Link="HotkeyProtocol.cs" />
+    <Compile Include="../../../HotkeyBroker/Segra.Hotkeys/NativeMethods.cs" Link="NativeMethods.cs" />
+  </ItemGroup>
+  <Target Name="BuildHotkeyPollerRust" BeforeTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+    <Exec Command="cargo build --release --target x86_64-pc-windows-msvc --manifest-path &quot;$(MSBuildThisFileDirectory)..\Cargo.toml&quot;" />
+  </Target>
+  <Target Name="CopyHotkeyPollerRust" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\target\x86_64-pc-windows-msvc\release\hotkey_poller_rs.dll" DestinationFolder="$(OutDir)" />
+  </Target>
+  <Target Name="CopyHotkeyPollerRustUnix" AfterTargets="Build" Condition="'$(OS)' != 'Windows_NT' and Exists('$(MSBuildThisFileDirectory)..\cs\libhotkey_poller_rs.so')">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\cs\libhotkey_poller_rs.so" DestinationFolder="$(OutDir)" />
+  </Target>
+</Project>

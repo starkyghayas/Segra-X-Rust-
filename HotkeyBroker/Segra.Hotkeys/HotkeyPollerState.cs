@@ -3,8 +3,8 @@ using System.Globalization;
 namespace Segra.Hotkeys;
 
 /// <summary>
-/// Platform-independent state for the hotkey broker. Physical key polling stays in the broker;
-/// this type owns binding replacement, rising-edge detection, and overlap priority.
+/// C# behavior reference for Rust Anything recordings. Production broker state lives in Rust;
+/// this type keeps the original algorithm executable for compatibility comparison.
 /// </summary>
 internal sealed class HotkeyPollerStateMachine
 {

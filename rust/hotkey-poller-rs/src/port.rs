@@ -39,7 +39,7 @@ pub fn replay(trace: String) -> Result<String, String> {
 }
 
 #[derive(Default)]
-struct PollerState {
+pub(crate) struct PollerState {
     bindings: Vec<Binding>,
 }
 
@@ -50,7 +50,7 @@ struct Binding {
 }
 
 impl PollerState {
-    fn set_bindings(
+    pub(crate) fn set_bindings(
         &mut self,
         bindings: Vec<(i32, Vec<i32>)>,
         down: &std::collections::HashSet<i32>,
@@ -65,7 +65,7 @@ impl PollerState {
             .collect();
     }
 
-    fn tick(&mut self, down: &std::collections::HashSet<i32>) -> Option<i32> {
+    pub(crate) fn tick(&mut self, down: &std::collections::HashSet<i32>) -> Option<i32> {
         let mut fired: Option<(i32, usize)> = None;
         for binding in &mut self.bindings {
             let is_down = all_down(&binding.keys, down);

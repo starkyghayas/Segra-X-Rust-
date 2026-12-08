@@ -198,6 +198,7 @@ internal sealed class BrokerServer
         {
             stop.Set();
             pollThread?.Join(1000);
+            poller?.Dispose();
             stop.Dispose();
         }
 
