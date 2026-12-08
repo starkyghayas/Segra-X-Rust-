@@ -86,6 +86,8 @@ pub fn audio_mix_graph(tracks: &[AudioMixTrack]) -> Result<String, PlaybackError
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PlaybackSnapshot {
     pub loaded_file: Option<PathBuf>,
+    pub loading: bool,
+    pub audio_track_ids: Vec<u32>,
     pub position_seconds: f64,
     pub duration_seconds: f64,
     pub paused: bool,
@@ -251,18 +253,62 @@ fn playback_worker(
         let mut updated = false;
         match commands.recv_timeout(Duration::from_millis(80)) {
             Ok(Command::Load(file)) => {
-                let result = audio_mix_graph(&mix)
-                    .map_err(|error| PlaybackError::Mpv(error.to_string()))
-                    .and_then(|graph| player.command(&["set", "lavfi-complex", &graph]))
-                    .and_then(|()| player.load(&file));
                 publish(&shared_snapshot, |snapshot| {
-                    snapshot.error = result.err().map(|error| error.to_string());
-                    if snapshot.error.is_none() {
-                        snapshot.loaded_file = Some(file);
-                        snapshot.position_seconds = 0.0;
-                        has_media = true;
-                    }
+                    snapshot.loading = true;
+                    snapshot.error = None;
                 });
+                let result = player
+                    .command(&["set", "pause", "yes"])
+                    .and_then(|()| player.load(&file));
+                if let Err(error) = result {
+                    publish(&shared_snapshot, |snapshot| {
+                        snapshot.loading = false;
+                        snapshot.error = Some(error.to_string());
+                    });
+                } else {
+                    has_media = true;
+                    let deadline = std::time::Instant::now() + Duration::from_secs(2);
+                    let mut track_ids = Vec::new();
+                    while std::time::Instant::now() < deadline {
+                        track_ids = player.audio_track_ids().unwrap_or_default();
+                        if !track_ids.is_empty() {
+                            break;
+                        }
+                        thread::sleep(Duration::from_millis(25));
+                    }
+                    let mut discovered_mix = track_ids
+                        .iter()
+                        .copied()
+                        .map(AudioMixTrack::new)
+                        .collect::<Vec<_>>();
+                    for track in &mut discovered_mix {
+                        if let Some(previous) = mix.iter().find(|previous| previous.id == track.id)
+                        {
+                            track.volume = previous.volume;
+                            track.muted = previous.muted;
+                        }
+                    }
+                    mix = discovered_mix;
+                    let mix_result = if mix.is_empty() {
+                        Ok(())
+                    } else {
+                        audio_mix_graph(&mix)
+                            .map_err(|error| PlaybackError::Mpv(error.to_string()))
+                            .and_then(|graph| player.command(&["set", "lavfi-complex", &graph]))
+                    };
+                    let resume_result = player.command(&["set", "pause", "no"]);
+                    publish(&shared_snapshot, |snapshot| {
+                        snapshot.loading = false;
+                        snapshot.loaded_file = Some(file);
+                        snapshot.audio_track_ids = track_ids;
+                        snapshot.position_seconds = 0.0;
+                        snapshot.duration_seconds = 0.0;
+                        snapshot.error = mix_result
+                            .err()
+                            .or_else(|| resume_result.err())
+                            .map(|error| error.to_string());
+                    });
+                }
                 updated = true;
             }
             Ok(Command::TogglePause) => {
@@ -281,6 +327,8 @@ fn playback_worker(
                 } else {
                     publish(&shared_snapshot, |snapshot| {
                         snapshot.loaded_file = None;
+                        snapshot.loading = false;
+                        snapshot.audio_track_ids.clear();
                         snapshot.position_seconds = 0.0;
                         snapshot.duration_seconds = 0.0;
                         has_media = false;
@@ -363,6 +411,7 @@ type Initialize = unsafe extern "C" fn(*mut c_void) -> c_int;
 type MpvCommand = unsafe extern "C" fn(*mut c_void, *const *const c_char) -> c_int;
 type GetProperty = unsafe extern "C" fn(*mut c_void, *const c_char, c_int, *mut c_void) -> c_int;
 type ErrorString = unsafe extern "C" fn(c_int) -> *const c_char;
+type MpvFree = unsafe extern "C" fn(*mut c_void);
 type TerminateDestroy = unsafe extern "C" fn(*mut c_void);
 
 fn load_symbol<T: Copy>(
@@ -384,6 +433,7 @@ struct MpvPlayer {
     command: MpvCommand,
     get_property: GetProperty,
     error_string: ErrorString,
+    mpv_free: MpvFree,
     terminate_destroy: TerminateDestroy,
 }
 
@@ -422,6 +472,7 @@ impl MpvPlayer {
             load_symbol(&library, b"mpv_get_property\0", "mpv_get_property")?;
         let error_string: ErrorString =
             load_symbol(&library, b"mpv_error_string\0", "mpv_error_string")?;
+        let mpv_free: MpvFree = load_symbol(&library, b"mpv_free\0", "mpv_free")?;
         let terminate_destroy: TerminateDestroy = load_symbol(
             &library,
             b"mpv_terminate_destroy\0",
@@ -440,6 +491,7 @@ impl MpvPlayer {
             command,
             get_property,
             error_string,
+            mpv_free,
             terminate_destroy,
         };
         player.set_option("vo", "null")?;
@@ -479,6 +531,69 @@ impl MpvPlayer {
         // SAFETY: pointers form a NULL-terminated list of live C strings.
         let result = unsafe { (self.command)(self.handle, pointers.as_ptr()) };
         self.check(result)
+    }
+
+    fn get_i64_property(&mut self, name: &str) -> Result<i64, PlaybackError> {
+        let name = CString::new(name)
+            .map_err(|_| PlaybackError::Mpv("property name contains a NUL byte".to_owned()))?;
+        let mut value = 0i64;
+        // MPV_FORMAT_INT64 has ABI value 4.
+        // SAFETY: libmpv writes one int64 for the requested format.
+        let result = unsafe {
+            (self.get_property)(
+                self.handle,
+                name.as_ptr(),
+                4,
+                (&mut value as *mut i64).cast(),
+            )
+        };
+        self.check(result)?;
+        Ok(value)
+    }
+
+    fn get_string_property(&mut self, name: &str) -> Result<String, PlaybackError> {
+        let name = CString::new(name)
+            .map_err(|_| PlaybackError::Mpv("property name contains a NUL byte".to_owned()))?;
+        let mut value: *mut c_char = std::ptr::null_mut();
+        // MPV_FORMAT_STRING has ABI value 1 and allocates a string for the client.
+        // SAFETY: the output pointer is valid and freed with mpv_free below.
+        let result = unsafe {
+            (self.get_property)(
+                self.handle,
+                name.as_ptr(),
+                1,
+                (&mut value as *mut *mut c_char).cast(),
+            )
+        };
+        self.check(result)?;
+        if value.is_null() {
+            return Ok(String::new());
+        }
+        // SAFETY: successful MPV_FORMAT_STRING returns an allocated NUL string.
+        let text = unsafe { CStr::from_ptr(value) }
+            .to_string_lossy()
+            .into_owned();
+        // SAFETY: libmpv requires mpv_free for strings returned by get_property.
+        unsafe { (self.mpv_free)(value.cast()) };
+        Ok(text)
+    }
+
+    fn audio_track_ids(&mut self) -> Result<Vec<u32>, PlaybackError> {
+        let count = self.get_i64_property("track-list/count")?.clamp(0, 256);
+        let mut track_ids = Vec::new();
+        for index in 0..count {
+            let prefix = format!("track-list/{index}");
+            if self.get_string_property(&format!("{prefix}/type"))? != "audio" {
+                continue;
+            }
+            let id = self.get_i64_property(&format!("{prefix}/id"))?;
+            if let Ok(id) = u32::try_from(id)
+                && id > 0
+            {
+                track_ids.push(id);
+            }
+        }
+        Ok(track_ids)
     }
 
     fn status(&mut self) -> PlayerStatus {
@@ -661,19 +776,28 @@ mod tests {
             .command(&["set", "lavfi-complex", &graph])
             .expect("mpv accepts the synchronized audio graph option");
         player
+            .command(&["set", "pause", "yes"])
+            .expect("mpv can hold while it inspects the track list");
+        player
             .load(&wave_file)
             .expect("mpv loads a path containing spaces");
 
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let mut duration = 0.0;
+        let mut track_ids = Vec::new();
         while std::time::Instant::now() < deadline {
             duration = player.status().duration;
-            if duration > 0.0 {
+            track_ids = player.audio_track_ids().unwrap_or_default();
+            if duration > 0.0 && !track_ids.is_empty() {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(25));
         }
         assert!(duration > 0.0, "mpv should report the WAV duration");
+        assert_eq!(track_ids, vec![1], "the WAV has one audio stream with ID 1");
+        player
+            .command(&["set", "pause", "no"])
+            .expect("mpv resumes after track discovery");
         player
             .command(&["seek", "0.1", "absolute+exact"])
             .expect("mpv supports absolute exact seeks");

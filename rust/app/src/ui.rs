@@ -94,6 +94,7 @@ struct EditorState {
     seek_position: f64,
     speed: f64,
     audio_tracks: Vec<AudioMixTrack>,
+    track_file: Option<std::path::PathBuf>,
     seeking: bool,
     mix_error: Option<String>,
 }
@@ -105,6 +106,7 @@ impl Default for EditorState {
             seek_position: 0.0,
             speed: 1.0,
             audio_tracks: vec![AudioMixTrack::new(1), AudioMixTrack::new(2)],
+            track_file: None,
             seeking: false,
             mix_error: None,
         }
@@ -155,8 +157,22 @@ impl UiState {
     }
 
     fn sync_playback(&mut self) {
+        let snapshot = self.playback.snapshot();
         if !self.editor.seeking {
-            self.editor.seek_position = self.playback.snapshot().position_seconds;
+            self.editor.seek_position = snapshot.position_seconds;
+        }
+        if let Some(file) = &snapshot.loaded_file {
+            if self.editor.track_file.as_ref() != Some(file) {
+                self.editor.track_file = Some(file.clone());
+                self.editor.audio_tracks = snapshot
+                    .audio_track_ids
+                    .iter()
+                    .copied()
+                    .map(AudioMixTrack::new)
+                    .collect();
+            }
+        } else {
+            self.editor.track_file = None;
         }
     }
 
@@ -566,7 +582,9 @@ fn draw_editor_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 status_pill(
                     ui,
-                    if snapshot.loaded_file.is_some() {
+                    if snapshot.loading {
+                        "Loading media"
+                    } else if snapshot.loaded_file.is_some() {
                         if snapshot.paused { "Paused" } else { "Playing" }
                     } else {
                         "No media loaded"
@@ -736,9 +754,16 @@ fn draw_editor_page(ui: &mut egui::Ui, state: &mut UiState) {
                 state.editor.mix_error = None;
             }
         }
+        if state.editor.audio_tracks.is_empty() && snapshot.loaded_file.is_some() {
+            ui.label(
+                RichText::new("This recording has no audio streams to mix.")
+                    .size(11.0)
+                    .color(MUTED),
+            );
+        }
         if ui
             .add_enabled(
-                snapshot.loaded_file.is_some(),
+                snapshot.loaded_file.is_some() && !state.editor.audio_tracks.is_empty(),
                 egui::Button::new("Apply audio mix"),
             )
             .clicked()
