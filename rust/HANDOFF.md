@@ -27,7 +27,7 @@ The user approved `Frontend/src/Models/` with end state `scaffold`. `rust/models
 ## Current state
 
 - `rust/MAP.md` is the agreed plan and checkpoint ledger; `rust/DECISIONS.md` contains accepted choices.
-- `rust/PORT_MAP.md` is generated from the Segra root and reports 2/49 C# units with a Rust port. `rust/frontend-map.json` snapshots the TypeScript unit map from `rust-anything map Frontend --crates rust --json` and reports 2/14 units with Rust ports.
+- `rust/PORT_MAP.md` is generated from the Segra root and reports 3/50 C# units with a Rust port. `rust/frontend-map.json` snapshots the TypeScript unit map from `rust-anything map Frontend --crates rust --json` and reports 2/14 units with Rust ports.
 - `Frontend/rust/audit.jsonl` is Rust Anything's audit log. It contains two initial red gates (missing local Clippy and size) followed by two passing runs; the final gate is green.
 - `rust-anything go` was attempted with the Windows-target .NET build command. The CLI reports that `go` does not run C# workloads yet and recommends `dotnet-trace` or an IDE profiler. The whole-app migration is using the approved plan and per-unit workflow instead.
 - The Windows build of the original app cross-compiles on this Linux host, but no Windows UI/media/hardware smoke test can run here.
@@ -58,10 +58,20 @@ The user approved `HotkeyBroker/Segra.Hotkeys/Authenticode.cs` with end state `s
 - `rust-anything map --check` passed for the C# root and frontend map: 2/49 C# units and 2/14 frontend units have Rust ports, with no source drift.
 - Real signed/unsigned file tests on a Windows runner are still needed. Keep this unit partial until those tests verify matching and different signer certificates.
 
-The user moved repository creation ahead of the remaining port and created the public repository `https://github.com/starkyghayas/Segra-X-Rust-`. The current Rust migration snapshot and `.github/workflows/rust-build.yml` are being pushed there now. The workflow runs all current Rust Anything unit gates on Ubuntu, checks the Windows Authenticode target, and runs its Windows unit tests. The native app and UI/media build stages remain pending until those components are implemented.
+## Fifth checkpoint
+
+The user approved `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs`. Since Rust Anything cannot bridge its internal stateful class directly, the state machine was extracted into `HotkeyPollerState.cs`, and the broker poller now delegates to it. Rust Anything bridges the `Replay` facade in that file, which calls the same state machine used by the broker. Physical key polling remains in C#; the Rust port is not wired into the broker yet.
+
+- Rust Anything recorded 231 traces; `diff` and `gate` matched all 231.
+- Rust gate: 5 tests, 7 assertions; formatting, Clippy, tests, build, size, API, and behavior pass. Held-out cases are skipped for C# JSON-dispatcher bridges.
+- The broker's Windows-target .NET build passed with 0 warnings and errors (`PublishAot=false`).
+- `rust/gate.sh` passed all five Rust Anything crates. `rust-anything map ... --check` passed for both the C# root and TypeScript frontend.
+- The first GitHub Actions run (`48005138231`) failed because `rust/models-rs/rust-anything.json` contained a workspace-specific absolute source root. The config now uses a relative root; the Windows workflow job also compiles the broker, and a corrected Actions run is pending the next push.
+
+The public repository `https://github.com/starkyghayas/Segra-X-Rust-` contains snapshot commit `2095073` on `main`, including `.github/workflows/rust-build.yml`. It runs unit gates on Ubuntu and Windows-target checks. The native app and UI/media build stages remain pending until those components are implemented.
 
 ## Next step
 
-The Authenticode Rust Anything checkpoint is green, and the Windows-only code compiles with Clippy. Real signature behavior still needs a Windows runner; this host only recorded the missing-WinTrust error. Native Models types/defaults and two retained helpers, signed-broker integration, and the desktop app remain open. Per the Rust Anything checkpoint workflow, wait for the user's approval before claiming the next unit.
+The HotkeyPoller state checkpoint is green, and the broker compiles for the Windows target. Real Authenticode behavior still needs signed-file tests on Windows. Native Models types/defaults and two retained helpers, Rust integration into the signed broker, and the desktop app remain open. Per the Rust Anything checkpoint workflow, wait for the user's approval before claiming the next unit.
 
 The native app, egui interaction tests, Windows UI/media integration job, backend migration, and final `rust-anything obligations --check` plus `app lift` remain outstanding.

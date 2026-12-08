@@ -12,11 +12,11 @@ The user answered the OBS version question with “segra compatibility list”; 
 
 ## Current measured state
 
-- C# analyzer: 129 source files, 35,770 LOC, 49 units, no original test files, three parser errors; 25 units ready and 24 caution.
+- C# analyzer: 130 source files, 35,845 LOC, 50 units, no original test files, three parser errors; 26 units ready and 24 caution.
 - TypeScript analyzer: 21 source files, 19,374 LOC, 92 UI files, 14 units, no test files; the analyzer labels 10 UI units as keep, overridden by the user's decision to replace the React UI.
-- Rust Anything evidence currently has 188 uncovered backend obligations and 56 uncovered frontend obligations. Those app-wide obligations remain open; `clampInt` has 243 recorded cases, the Models predicates have 1,400, and Authenticode has 356.
+- Rust Anything still lists 189 backend and 56 frontend obligations for the whole app; app-wide behavior remains open. Ported unit recordings cover `clampInt` (243), Models predicates (1,400), Authenticode (356), HotkeyProtocol (30), and hotkey poller state (231).
 - The original Windows target cross-built on this Linux host with .NET SDK 10.0.404 using RuntimeIdentifier=win-x64. The native Windows UI, OBS, playback, privileged hotkeys, devices, OCR, and HDR cannot run on this host.
-- Original C# and TypeScript application sources remain untouched. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, and `rust/authenticode-rs` are temporary Rust scaffolds. `rust/PORT_MAP.md` is the C# root map (2/49 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
+- Original C# and TypeScript sources remain the application path except for the HotkeyPoller extraction/refactor described below. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust scaffolds. `rust/PORT_MAP.md` is the C# root map (3/50 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
 
 ## Gate
 
@@ -106,6 +106,23 @@ The five binary methods remain listed as bridge-kept in the generated C# port ma
 
 Keep this unit marked partial until a Windows run verifies an unsigned file and signed files with matching and different signer certificates. The Linux Rust Anything gate does not exercise the cryptographic behavior because every generated path is synthetic and the WinTrust P/Invoke fails on this host.
 
+## Fifth unit checkpoint
+
+The user approved `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs`. Rust Anything cannot bridge its internal stateful class because it exports no functions, so the platform-independent state machine was extracted into `HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs`; the broker now delegates binding seeding, rising-edge tracking, and overlap priority to that core. Its deterministic `Replay` facade lets Rust Anything record the same logic. Physical `GetAsyncKeyState` polling remains in C#, and the Rust implementation remains a scaffold, not yet wired into the broker.
+
+| Check | Result |
+| --- | --- |
+| Rust Anything recording | 231 cases; 0 threw |
+| Diff | 231/231 exact |
+| Rust tests | 5 tests, 7 assertions |
+| Rust Anything gate | passed; formatting, Clippy, tests, build, size, API, behavior, and recorded cases green |
+| Behavior covered | binding seeding while keys are held, rising edges, one fire per press, most-specific overlap, unrelated held keys, empty bindings, ties, malformed traces |
+| Broker compile | Windows-target .NET build succeeded with 0 warnings and 0 errors (`PublishAot=false`) |
+| Full local gate | `rust/gate.sh` passed all five Rust Anything crates; native app/UI checks remain pending because `rust/app/Cargo.toml` does not exist |
+| Held-out inputs | skipped for this C# JSON-dispatcher bridge; the 231 recorded traces are checked |
+
+Keep this checkpoint partial until the Rust state machine is wired into the signed broker and exercised by a Windows hotkey integration gate.
+
 ## Unit inventory
 
 Backend units from rust-anything analyze --whole-app:
@@ -156,7 +173,8 @@ Backend units from rust-anything analyze --whole-app:
 | HotkeyBroker/Segra.Hotkeys/Authenticode.cs | 0 | partial: Rust Anything gate and Windows-target compile pass; real Authenticode runtime vectors pending |
 | HotkeyBroker/Segra.Hotkeys/BrokerLog.cs | 0 | open |
 | HotkeyBroker/Segra.Hotkeys/BrokerServer.cs | 0 | open |
-| HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs | 0 | open |
+| HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs | 0 | partial: delegates to extracted state core; Rust integration pending |
+| HotkeyBroker/Segra.Hotkeys/HotkeyPollerState.cs | 0 | partial: Rust Anything gate passed 231/231; native broker integration pending |
 | HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs | 0 | partial: pipe-name bridge gated; Rust binary codec matches C# reference vectors; broker integration pending |
 | HotkeyBroker/Segra.Hotkeys/NativeMethods.cs | 0 | open |
 | HotkeyBroker/Segra.Hotkeys/Program.cs | 0 | open |

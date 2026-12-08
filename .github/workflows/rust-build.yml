@@ -34,13 +34,18 @@ jobs:
         run: cargo clippy --all-targets --target x86_64-pc-windows-gnu --manifest-path rust/authenticode-rs/Cargo.toml -- -D warnings
 
   authenticode-windows:
-    name: Authenticode Windows build and tests
+    name: Windows broker and Authenticode build/tests
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the Windows hotkey broker
+        run: dotnet build HotkeyBroker/Segra.Hotkeys/Segra.Hotkeys.csproj --configuration Release -p:PublishAot=false
       - name: Check formatting
         run: cargo fmt --check --manifest-path rust/authenticode-rs/Cargo.toml
       - name: Run Clippy

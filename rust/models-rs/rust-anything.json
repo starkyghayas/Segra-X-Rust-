@@ -1,6 +1,6 @@
 {
   "schema": "rust-anything/bridge@1",
-  "root": "/workspace/Segra/Frontend",
+  "root": "../../Frontend",
   "unit": "src/Models/",
   "language": "ts",
   "kind": "napi",
