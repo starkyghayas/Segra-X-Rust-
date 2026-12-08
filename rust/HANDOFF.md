@@ -77,14 +77,14 @@ The hotkey state gate, local Rust FFI smoke, and Windows MSVC DLL smoke are gree
 
 ## Sixth milestone — native UI shell (in progress)
 
-The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. Its Windows power callback reports suspend and automatic resume into the app loop. The UI explicitly labels capture/library/player service areas as not connected; this is a UI milestone, not a complete port.
+The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. Its Windows power callback reports suspend and automatic resume into the app loop. A read-only media scanner fills the library pages from existing Segra metadata; capture controls, metadata mutations, and playback are still disconnected.
 
-- App tests: 8 passed, covering power event mapping, egui_kittest navigation, settings interaction, and legacy path normalization.
+- App tests: 10 passed, covering power events, egui_kittest navigation and clip listing, settings interaction, media metadata loading, and legacy path normalization.
 - `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc`.
 - `cargo check --target x86_64-pc-windows-msvc` passed on this Linux host, including the system power callback.
-- Full `rust/gate.sh` passed with all six Rust Anything crates, hotkey FFI smoke, and app checks.
+- Full `rust/gate.sh` passed with all six Rust Anything crates, hotkey FFI smoke, and 10 app tests.
 - The optimized Linux desktop binary built at `rust/app/target/release/segra-native`.
-- GitHub Actions runs `48017323976` and `48019351769` passed and uploaded release artifacts for Linux x64 and Windows x64.
+- GitHub Actions runs `48017323976`, `48019351769`, and `48022840432` passed. Run `48022840432` uploaded the `segra-native-linux-x64` and `segra-native-windows-x64` artifacts.
 
 Rust Anything reports no public exports for the C# callback-only power-monitor unit, so it cannot bridge that file; its native callback implementation is directly tested and Windows-target checked. The actual Windows suspend/resume runtime and OBS pause/resume actions remain open. Backend migration, OBS/libmpv integration, native window/media smoke, packaging, signed broker/certificate fixtures, and final `rust-anything obligations --check` plus `app lift` also remain open.
 
@@ -94,4 +94,10 @@ Rust Anything reports no public exports for the C# callback-only power-monitor u
 
 The original Segra project pulls in conditional Windows services that break Rust Anything's generic C# recorder. The crate therefore has a minimal `original/Segra.csproj` and a symlink to the canonical source file. The analyzer groups this file under `Backend/Shared/`, so its generated `PORT_MAP.md` still lists the aggregate unit as open; `rust/gate.sh` discovers and gates the separate crate.
 
-The latest full `rust/gate.sh` run passed all six Rust Anything units, the broker smoke, Clippy, and 8 native app tests. Its cleanup step removes Rust Anything unit build caches before app test linking to avoid disk exhaustion on small runners.
+The latest full `rust/gate.sh` run passed all six Rust Anything units, the broker smoke, Clippy, and 10 native app tests. Its cleanup step removes Rust Anything unit build caches before app test linking to avoid disk exhaustion on small runners.
+
+## Eighth checkpoint — read-only media library
+
+`rust/app/src/media_library.rs` reads metadata for Sessions, Replay Buffers, Clips, and Highlights from the configured cache folder on a background thread. It handles the original C# PascalCase metadata and frontend camelCase payloads, normalizes Windows-style paths, ignores hidden files, malformed JSON, and metadata whose video is missing, and sorts entries by creation time. Clips, Highlights, and Sessions pages now list existing media, and Replay Buffer shows saved replay activity. The scanner is read-only; player, editing, thumbnails, search, and metadata mutation remain open.
+
+The media service and egui clip listing have regression coverage. The app now has 10 passing tests, and the full local `rust/gate.sh` rerun is green after this feature change. The last pushed build passed on both Windows and Linux; this media update will get a fresh Actions build on push.

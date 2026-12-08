@@ -101,6 +101,10 @@ impl SettingsDocument {
             .unwrap_or(default)
     }
 
+    pub fn string_value(&self, key: &str) -> Option<&str> {
+        self.values.get(key).and_then(Value::as_str)
+    }
+
     pub fn set_bool(&mut self, key: &str, value: bool) -> io::Result<()> {
         if !self.writable {
             return Err(io::Error::new(

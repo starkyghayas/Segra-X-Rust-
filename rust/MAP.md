@@ -128,16 +128,16 @@ Keep this checkpoint partial until real Windows Authenticode fixtures verify uns
 
 ## Sixth milestone — native UI shell
 
-The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. A `cfg(windows)` system power callback delivers suspend and automatic-resume events to the Rust app loop. The OBS pause/resume actions and the libobs, libmpv, remaining Windows platform, and feature services are not connected yet, so the app clearly shows unavailable service states.
+The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. A `cfg(windows)` system power callback delivers suspend and automatic-resume events to the Rust app loop. The read-only media scan now fills the library pages from existing Segra metadata; OBS capture actions, metadata mutations, playback, libobs, libmpv, and the remaining Windows services are still disconnected.
 
 | Check | Result |
 | --- | --- |
 | Linux build | `cargo build --release` passed; native binary built at `rust/app/target/release/segra-native` |
-| App tests | 8 passed, including power-event mapping, egui_kittest navigation, settings interaction, and legacy path normalization |
+| App tests | 10 passed, including media loading, an egui clip listing, power-event mapping, settings interaction, and path normalization |
 | Local lint | `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc` |
 | Windows target | `cargo check --target x86_64-pc-windows-msvc` passed on this host, including the native power callback binding |
-| Full local gate | `rust/gate.sh` passed all six Rust Anything gates, the broker FFI smoke, and native app checks |
-| Previous GitHub builds | runs `48017323976` and `48019351769` passed and uploaded Linux x64 and Windows x64 native app artifacts |
+| Full local gate | `rust/gate.sh` passed all six Rust Anything gates, the broker FFI smoke, and 10 native app tests |
+| Previous GitHub builds | runs `48017323976`, `48019351769`, and `48022840432` passed; the latest uploaded `segra-native-linux-x64` and `segra-native-windows-x64` artifacts |
 | Windows UI/media runtime | still pending; target check does not launch a window or test capture/playback |
 
 The native app gate is `cargo fmt`, Clippy with warnings denied, Cargo tests, and egui_kittest navigation/settings interaction tests. GitHub Actions now builds release Linux and Windows x64 app binaries and uploads each as a workflow artifact; the Windows job also retains the broker DLL smoke. Do not call this feature-complete or switch the installer until the capture, media, platform, packaging, and Windows integration gates are ported.
@@ -149,6 +149,12 @@ Rust Anything's analyzer reports no public exports for the C# callback-only `Bac
 `rust/path-utils-rs` ports the `Normalize` and `NormalizeOrNull` helpers. Rust Anything recorded 422 cases from the canonical C# file and reports 422/422 exact; the crate gate passed all checks. The C# overloads of `Combine` remain outside this bridge because Rust Anything cannot distinguish overloaded names. The native settings loader now uses the Rust helper to normalize `contentFolder` and `cacheFolder`, and a UI/app test covers legacy Windows separators. `rust/gate.sh` runs this as its sixth unit gate.
 
 The C# app project's conditional Windows services exceed Rust Anything's generated driver, so the crate uses a minimal recording project under `rust/path-utils-rs/original/` and a symlink to the canonical C# source. This keeps the recorded fingerprint tied to the real source while isolating unit compilation. The analyzer aggregates this helper into `Backend/Shared/`, so `rust/PORT_MAP.md` does not yet list the separate file crate; the whole `Backend/Shared/` unit remains open.
+
+## Eighth checkpoint — read-only media library
+
+`rust/app/src/media_library.rs` now reads `metadata/{Full Sessions,Replay Buffers,Clips,Highlights}` from Segra's configured cache folder on a background thread. It accepts the PascalCase JSON written by the C# service and camelCase names used in frontend payloads, normalizes stored paths, hides dotfiles, omits malformed or stale entries, and sorts by creation time as the C# loader does. The native Clips, Highlights, and Sessions pages list matching items; the replay page shows saved replay-buffer activity. This milestone does not write metadata or implement search, editing, playback, thumbnails, or delete/rename operations.
+
+The service regression checks valid, hidden, malformed, stale, and Windows-style path cases. The egui_kittest check verifies a saved clip is visible by title and game. App tests are now 10/10; local Clippy with warnings denied and formatting also pass after this feature was added.
 
 ## Unit inventory
 

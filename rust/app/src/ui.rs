@@ -1,5 +1,6 @@
-use crate::{PowerEvent, SettingsDocument};
+use crate::{MediaItem, MediaKind, MediaLibrary, PowerEvent, SettingsDocument};
 use eframe::egui::{self, Align, Color32, FontId, Layout, RichText, Stroke, Vec2};
+use std::sync::mpsc::{self, Receiver};
 
 const SIDEBAR: Color32 = Color32::from_rgb(19, 39, 51);
 const BACKGROUND: Color32 = Color32::from_rgb(16, 28, 38);
@@ -76,6 +77,8 @@ impl PowerEvent {
 pub struct UiState {
     pub page: Page,
     pub settings: SettingsDocument,
+    pub media_library: MediaLibrary,
+    library_loading: bool,
     pub settings_error: Option<String>,
     pub power_monitor_error: Option<String>,
     pub last_power_event: Option<PowerEvent>,
@@ -83,24 +86,49 @@ pub struct UiState {
 
 impl Default for UiState {
     fn default() -> Self {
-        Self::new(SettingsDocument::load())
+        Self::empty(SettingsDocument::load())
     }
 }
 
 impl UiState {
     pub fn new(settings: SettingsDocument) -> Self {
+        let media_library = MediaLibrary::load(&settings);
+        Self::with_library(settings, media_library, false)
+    }
+
+    fn empty(settings: SettingsDocument) -> Self {
+        Self::with_library(settings, MediaLibrary::default(), false)
+    }
+
+    fn loading(settings: SettingsDocument) -> Self {
+        Self::with_library(settings, MediaLibrary::default(), true)
+    }
+
+    fn with_library(
+        settings: SettingsDocument,
+        media_library: MediaLibrary,
+        library_loading: bool,
+    ) -> Self {
         Self {
             page: Page::Replay,
             settings,
+            media_library,
+            library_loading,
             settings_error: None,
             power_monitor_error: None,
             last_power_event: None,
         }
     }
+
+    fn finish_library_load(&mut self, media_library: MediaLibrary) {
+        self.media_library = media_library;
+        self.library_loading = false;
+    }
 }
 
 pub struct SegraApp {
     state: UiState,
+    media_loader: Receiver<MediaLibrary>,
     #[cfg(windows)]
     power_monitor: Option<crate::platform::power::PowerMonitor>,
 }
@@ -108,9 +136,17 @@ pub struct SegraApp {
 impl SegraApp {
     pub fn new(context: egui::Context) -> Self {
         configure_theme(&context);
+        let settings = SettingsDocument::load();
+        let scan_settings = settings.clone();
+        let state = UiState::loading(settings);
+        let (sender, media_loader) = mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = sender.send(MediaLibrary::load(&scan_settings));
+        });
+
         #[cfg(windows)]
         let (state, power_monitor) = {
-            let mut state = UiState::default();
+            let mut state = state;
             let power_monitor = match crate::platform::power::PowerMonitor::start() {
                 Ok(monitor) => Some(monitor),
                 Err(error) => {
@@ -122,9 +158,10 @@ impl SegraApp {
             (state, power_monitor)
         };
         #[cfg(not(windows))]
-        let state = UiState::default();
+        let state = state;
         Self {
             state,
+            media_loader,
             #[cfg(windows)]
             power_monitor,
         }
@@ -133,6 +170,10 @@ impl SegraApp {
 
 impl eframe::App for SegraApp {
     fn logic(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+        if let Ok(media_library) = self.media_loader.try_recv() {
+            self.state.finish_library_load(media_library);
+            context.request_repaint();
+        }
         #[cfg(windows)]
         if let Some(monitor) = &self.power_monitor {
             while let Ok(event) = monitor.try_recv() {
@@ -140,8 +181,6 @@ impl eframe::App for SegraApp {
                 context.request_repaint();
             }
         }
-        #[cfg(not(windows))]
-        let _ = context;
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -260,13 +299,21 @@ fn draw_page(ui: &mut egui::Ui, state: &mut UiState) {
 
     match state.page {
         Page::Replay => draw_replay_page(ui, state),
-        Page::Clips | Page::Highlights | Page::Sessions => draw_library_page(ui, state.page),
+        Page::Clips | Page::Highlights | Page::Sessions => {
+            draw_library_page(ui, state.page, &state.media_library, state.library_loading)
+        }
         Page::Editor => draw_editor_page(ui),
         Page::Settings => draw_settings_page(ui, state),
     }
 }
 
 fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
+    let recent_buffers = state
+        .media_library
+        .items(MediaKind::Buffer)
+        .take(4)
+        .cloned()
+        .collect::<Vec<_>>();
     if let Some(error) = &state.power_monitor_error {
         warning_card(ui, error);
         ui.add_space(14.0);
@@ -318,7 +365,25 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
         card(&mut columns[0], |ui| {
             section_title(ui, "Recent activity");
             ui.add_space(10.0);
-            ui.label(RichText::new("Recent recordings will show here when the media service is connected.").color(MUTED));
+            if recent_buffers.is_empty() {
+                let message = if state.library_loading {
+                    "Loading saved replay buffers…"
+                } else {
+                    "No saved replay buffers were found in the library."
+                };
+                ui.label(RichText::new(message).color(MUTED));
+            } else {
+                for item in &recent_buffers {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&item.title).strong().color(Color32::WHITE));
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            status_pill(ui, &item.duration)
+                        });
+                    });
+                    ui.label(RichText::new(&item.game).size(11.0).color(MUTED));
+                    ui.add_space(6.0);
+                }
+            }
         });
         card(&mut columns[1], |ui| {
             section_title(ui, "Capture setup");
@@ -328,17 +393,103 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
     });
 }
 
-fn draw_library_page(ui: &mut egui::Ui, page: Page) {
-    card(ui, |ui| {
-        ui.set_min_height(280.0);
-        ui.vertical_centered(|ui| {
-            ui.add_space(52.0);
-            ui.label(RichText::new(page.icon()).size(34.0).color(ACCENT));
-            ui.add_space(12.0);
-            ui.label(RichText::new(format!("{} library is waiting for the media service", page.label())).size(16.0).strong().color(Color32::WHITE));
-            ui.add_space(6.0);
-            ui.label(RichText::new("Existing Segra media and metadata paths will be used by the Rust library service.").color(MUTED));
+fn draw_library_page(ui: &mut egui::Ui, page: Page, library: &MediaLibrary, library_loading: bool) {
+    let kind = match page {
+        Page::Clips => MediaKind::Clip,
+        Page::Highlights => MediaKind::Highlight,
+        Page::Sessions => MediaKind::Session,
+        _ => return,
+    };
+    let items = library.items(kind).collect::<Vec<_>>();
+    if items.is_empty() {
+        card(ui, |ui| {
+            ui.set_min_height(230.0);
+            ui.vertical_centered(|ui| {
+                ui.add_space(48.0);
+                ui.label(RichText::new(page.icon()).size(34.0).color(ACCENT));
+                ui.add_space(12.0);
+                let heading = if library_loading {
+                    format!("Loading {} library…", page.label())
+                } else {
+                    format!("No {}s found", kind.label())
+                };
+                ui.label(RichText::new(heading).size(16.0).strong().color(Color32::WHITE));
+                ui.add_space(6.0);
+                if !library_loading {
+                    ui.label(
+                        RichText::new(
+                            "Segra metadata entries appear here when their video files are present.",
+                        )
+                        .color(MUTED),
+                    );
+                }
+            });
         });
+    } else {
+        ui.horizontal(|ui| {
+            section_title(
+                ui,
+                &format!(
+                    "{} {}{}",
+                    items.len(),
+                    kind.label(),
+                    if items.len() == 1 { "" } else { "s" }
+                ),
+            );
+            if library.skipped_entries() > 0 {
+                ui.label(
+                    RichText::new(format!("{} entries skipped", library.skipped_entries()))
+                        .size(11.0)
+                        .color(MUTED),
+                );
+            }
+        });
+        ui.add_space(12.0);
+        for item in items {
+            draw_media_item(ui, item);
+            ui.add_space(8.0);
+        }
+    }
+}
+
+fn draw_media_item(ui: &mut egui::Ui, item: &MediaItem) {
+    card(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.label(
+                    RichText::new(if item.title.is_empty() {
+                        &item.file_name
+                    } else {
+                        &item.title
+                    })
+                    .size(15.0)
+                    .strong()
+                    .color(Color32::WHITE),
+                );
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new(format!("{} · {}", item.game, item.file_name))
+                        .size(11.0)
+                        .color(MUTED),
+                );
+            });
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                status_pill(
+                    ui,
+                    if item.duration.is_empty() {
+                        "Duration unknown"
+                    } else {
+                        &item.duration
+                    },
+                );
+            });
+        });
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(item.file_path.display().to_string())
+                .size(10.0)
+                .color(MUTED),
+        );
     });
 }
 
@@ -545,6 +696,51 @@ mod tests {
         harness.get_by_label("Video editor").click();
         harness.run();
         assert_eq!(harness.state().page, Page::Editor);
+    }
+
+    #[test]
+    fn clips_page_shows_existing_segra_metadata() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let cache = directory.path().join("cache");
+        let metadata_folder = cache.join("metadata").join("Clips");
+        fs::create_dir_all(&metadata_folder).expect("metadata folder");
+        let video = directory.path().join("frag.mp4");
+        fs::write(&video, b"test video").expect("video fixture");
+        fs::write(
+            metadata_folder.join("clip-a.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "Id": "clip-a",
+                "Type": "Clip",
+                "Title": "Frag",
+                "Game": "Example Game",
+                "FileName": "frag",
+                "FilePath": video.to_string_lossy(),
+                "Duration": "00:00:12.5000000"
+            }))
+            .expect("encode metadata"),
+        )
+        .expect("metadata file");
+        let settings_path = directory.path().join("settings.json");
+        fs::write(
+            &settings_path,
+            serde_json::to_vec(&serde_json::json!({
+                "cacheFolder": cache.to_string_lossy()
+            }))
+            .expect("encode settings"),
+        )
+        .expect("settings file");
+
+        let mut state = UiState::new(SettingsDocument::load_from_path(settings_path));
+        state.page = Page::Clips;
+        let mut harness = Harness::new_ui_state(render_ui, state);
+        harness.run();
+
+        harness.get_by_label("Frag");
+        harness.get_by_label("Example Game · frag");
+        assert_eq!(
+            harness.state().media_library.items(MediaKind::Clip).count(),
+            1
+        );
     }
 
     #[test]
