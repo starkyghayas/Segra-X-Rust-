@@ -1,6 +1,6 @@
 use crate::{
-    AudioMixTrack, MediaItem, MediaKind, MediaLibrary, PlaybackService, PowerEvent,
-    SettingsDocument, audio_mix_graph,
+    AudioMixTrack, MediaItem, MediaKind, MediaLibrary, ObsRuntimeService, ObsRuntimeStatus,
+    PlaybackService, PowerEvent, SettingsDocument, audio_mix_graph,
 };
 use eframe::egui::{self, Align, Color32, FontId, Layout, RichText, Stroke, Vec2};
 use std::sync::mpsc::{self, Receiver};
@@ -85,6 +85,7 @@ pub struct UiState {
     pub settings_error: Option<String>,
     pub power_monitor_error: Option<String>,
     pub last_power_event: Option<PowerEvent>,
+    pub obs_runtime: ObsRuntimeService,
     playback: PlaybackService,
     editor: EditorState,
 }
@@ -146,6 +147,7 @@ impl UiState {
             settings_error: None,
             power_monitor_error: None,
             last_power_event: None,
+            obs_runtime: ObsRuntimeService::default(),
             playback: PlaybackService::default(),
             editor: EditorState::default(),
         }
@@ -194,6 +196,7 @@ impl SegraApp {
         let settings = SettingsDocument::load();
         let scan_settings = settings.clone();
         let mut state = UiState::loading(settings);
+        state.obs_runtime.initialize();
         state.set_repaint_context(context.clone());
         let (sender, media_loader) = mpsc::channel();
         let repaint_context = context.clone();
@@ -233,6 +236,9 @@ impl eframe::App for SegraApp {
             context.request_repaint();
         }
         self.state.sync_playback();
+        if matches!(self.state.obs_runtime.status(), ObsRuntimeStatus::Starting) {
+            context.request_repaint_after(std::time::Duration::from_millis(150));
+        }
         #[cfg(windows)]
         if let Some(monitor) = &self.power_monitor {
             while let Ok(event) = monitor.try_recv() {
@@ -373,6 +379,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
         .take(4)
         .cloned()
         .collect::<Vec<_>>();
+    let obs_status = state.obs_runtime.status();
     if let Some(error) = &state.power_monitor_error {
         warning_card(ui, error);
         ui.add_space(14.0);
@@ -391,10 +398,17 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
                         .color(Color32::WHITE),
                 );
                 ui.add_space(4.0);
-                ui.label(RichText::new("Your game capture status will appear here.").color(MUTED));
+                ui.label(RichText::new(obs_status.message()).color(MUTED));
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                status_pill(ui, "Waiting for capture service")
+                let pill = if obs_status.is_initialized() {
+                    "OBS runtime loaded"
+                } else if matches!(&obs_status, ObsRuntimeStatus::Starting) {
+                    "Starting OBS"
+                } else {
+                    "OBS unavailable"
+                };
+                status_pill(ui, pill)
             });
         });
         ui.add_space(20.0);
@@ -404,7 +418,11 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.label(RichText::new("REC").size(26.0).strong().color(ACCENT));
             ui.add_space(6.0);
             ui.label(
-                RichText::new("Capture services are being ported")
+                RichText::new(if obs_status.is_initialized() {
+                    "OBS runtime is ready"
+                } else {
+                    "OBS capture runtime"
+                })
                     .size(15.0)
                     .strong()
                     .color(Color32::WHITE),
@@ -412,12 +430,19 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
             ui.add_space(4.0);
             ui.label(
                 RichText::new(
-                    "The native interface is ready to connect to Segra's OBS recording engine.",
+                    "Runtime bootstrap is connected. Recording, replay-buffer, video, and audio graph controls are still in progress.",
                 )
                 .color(MUTED),
             );
         });
         ui.add_space(18.0);
+        if matches!(
+            &obs_status,
+            ObsRuntimeStatus::Failed(_) | ObsRuntimeStatus::NotStarted
+        ) && ui.button("Retry OBS startup").clicked()
+        {
+            state.obs_runtime.initialize();
+        }
     });
     ui.add_space(18.0);
     ui.columns(2, |columns| {
@@ -447,7 +472,7 @@ fn draw_replay_page(ui: &mut egui::Ui, state: &mut UiState) {
         card(&mut columns[1], |ui| {
             section_title(ui, "Capture setup");
             ui.add_space(10.0);
-            ui.label(RichText::new("OBS 32.2.2, replay buffer, and hotkey controls are part of the next integration gate.").color(MUTED));
+            ui.label(RichText::new("The native integration targets Segra's pinned OBS 32.2.2 runtime. Recording outputs, replay buffer, and hotkey integration are still open.").color(MUTED));
         });
     });
 }
@@ -986,6 +1011,14 @@ mod tests {
         harness.get_by_label("Video editor").click();
         harness.run();
         assert_eq!(harness.state().page, Page::Editor);
+    }
+
+    #[test]
+    fn replay_page_reports_runtime_status_without_claiming_recording() {
+        let harness = Harness::new_ui_state(render_ui, UiState::default());
+        harness.get_by_label("OBS runtime has not been started");
+        harness.get_by_label("Retry OBS startup");
+        harness.get_by_label("Runtime bootstrap is connected. Recording, replay-buffer, video, and audio graph controls are still in progress.");
     }
 
     #[test]

@@ -48,7 +48,7 @@ jobs:
           if-no-files-found: error
 
   authenticode-windows:
-    name: Windows broker and Authenticode build/tests
+    name: Windows broker, app, and OBS runtime build/tests
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,17 +62,39 @@ jobs:
         run: dotnet build HotkeyBroker/Segra.Hotkeys/Segra.Hotkeys.csproj --configuration Release -p:PublishAot=false
       - name: Smoke test the Rust-backed poller in the broker wrapper
         run: dotnet run --project rust/hotkey-poller-rs/reference/HotkeyPollerSmoke.csproj --configuration Release
+      - name: Fetch only the pinned OBS runtime bundle
+        shell: pwsh
+        run: |
+          git lfs install --local
+          git lfs fetch origin $env:GITHUB_SHA --include='Obs/OBS 32.2.2.zip'
+          git lfs checkout 'Obs/OBS 32.2.2.zip'
       - name: Check the native eframe app for Windows
         run: cargo check --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
       - name: Run Clippy for the native Windows app
         run: cargo clippy --all-targets --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings
       - name: Build native Windows desktop app
         run: cargo build --release --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Build OBS runtime startup smoke
+        run: cargo build --release --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc --bin obs_runtime_smoke
+      - name: Package OBS 32.2.2 with the native app
+        shell: pwsh
+        run: |
+          $dist = Join-Path $env:GITHUB_WORKSPACE 'dist/segra-native-windows-x64'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Expand-Archive -LiteralPath 'Obs/OBS 32.2.2.zip' -DestinationPath $dist -Force
+          Copy-Item 'rust/app/target/x86_64-pc-windows-msvc/release/segra-native.exe' $dist
+          Copy-Item 'rust/app/target/x86_64-pc-windows-msvc/release/obs_runtime_smoke.exe' $dist
+      - name: Smoke test OBS 32.2.2 bootstrap and shutdown
+        shell: pwsh
+        run: |
+          & 'dist/segra-native-windows-x64/obs_runtime_smoke.exe'
+          if ($LASTEXITCODE -ne 0) { throw "OBS runtime smoke failed with exit code $LASTEXITCODE" }
+          Remove-Item 'dist/segra-native-windows-x64/obs_runtime_smoke.exe'
       - name: Upload native Windows app
         uses: actions/upload-artifact@v4
         with:
           name: segra-native-windows-x64
-          path: rust/app/target/x86_64-pc-windows-msvc/release/segra-native.exe
+          path: dist/segra-native-windows-x64
           if-no-files-found: error
       - name: Check formatting
         run: cargo fmt --check --manifest-path rust/authenticode-rs/Cargo.toml

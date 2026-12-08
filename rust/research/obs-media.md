@@ -1,6 +1,6 @@
 # OBS and media stack: Rust migration research
 
-Status: research for Windows-first native Rust port; final dependency choices remain open.
+Status: Windows-first native Rust port research; the OBS runtime bootstrap targets the pinned OBS 32.2.2 bundle.
 
 ## What Segra currently depends on
 
@@ -27,7 +27,9 @@ Constraints to resolve before adoption:
 
 `obws` / OBS WebSocket is a possible remote-control client, not a drop-in replacement for this in-process design. It would require an OBS Studio process and does not by itself preserve Segra’s private libobs instance, source/canvas callbacks, capture lifecycle, or direct encoder/output graph.
 
-**Recommendation for research review:** pin an OBS version and prototype the most demanding path (game capture, replay buffer, multi-track audio, webcam output) with `libobs-wrapper`; add only the specific missing safe wrapper APIs required by the recorded behavior. Keep the OBS runtime bundle and plugin selection explicit. Do not select the WebSocket path as the default migration architecture.
+**Current implementation:** `rust/app/src/obs_runtime.rs` loads only OBS 32.2.2, starts libobs and its modules on one worker, and shuts it down on that worker. It uses a small dynamic FFI boundary instead of compiling against the 32.1 wrapper headers. The Windows CI job is configured to smoke-test startup with the repository's pinned runtime bundle. This confirms bootstrap symbols and basic startup only; it does not configure video/audio, create sources or outputs, or test capture.
+
+**Next recommendation:** add `obs_video_info` and `obs_audio_info` from the exact 32.2.2 headers, then gate the idle canvas and audio setup on Windows before moving to one capture source. Keep the runtime bundle and plugin list explicit. Do not select the WebSocket path as the default integration.
 
 ## FFmpeg and media files
 
@@ -51,7 +53,7 @@ The `zstd` Rust crate is the established binding to `libzstd` and uses the inter
 - FFmpeg: safe path/argument handling, progress parsing, exit/error text, clip joins, multi-track metadata, thumbnail/HDR fallback, and output-file cleanup on failure/cancellation.
 - Rainbow Six replay: real replay fixtures plus malformed/truncated frames, multiple frames, unknown content sizes, and the reader’s existing code-version/error paths.
 
-The repository currently has no test files, and Rust Anything reports 188 uncovered obligations with no recorded app/unit cases. These gates need original-behavior recordings/fixtures before they can prove parity.
+The original app currently has no test files, and Rust Anything reports 188 uncovered obligations with no recorded app/unit cases. The native bootstrap smoke is a startup check, not a feature-parity gate. Full behavior still needs original-behavior recordings and fixtures.
 
 ## Primary sources
 
