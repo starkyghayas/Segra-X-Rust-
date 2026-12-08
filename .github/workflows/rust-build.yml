@@ -67,7 +67,11 @@ jobs:
         run: |
           git lfs install --local
           git lfs fetch origin $env:GITHUB_SHA --include='Obs/OBS 32.2.2.zip'
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the pinned OBS 32.2.2 LFS object" }
           git lfs checkout 'Obs/OBS 32.2.2.zip'
+          if ($LASTEXITCODE -ne 0) { throw "Could not check out the pinned OBS 32.2.2 archive" }
+          $archive = Get-Item 'Obs/OBS 32.2.2.zip'
+          if ($archive.Length -ne 117728576) { throw "OBS 32.2.2 archive is incomplete ($($archive.Length) bytes)" }
       - name: Check the native eframe app for Windows
         run: cargo check --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
       - name: Run Clippy for the native Windows app
