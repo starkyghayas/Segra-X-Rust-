@@ -16,12 +16,12 @@ The user answered the OBS version question with “segra compatibility list”; 
 - TypeScript analyzer: 21 source files, 19,374 LOC, 92 UI files, 14 units, no test files; the analyzer labels 10 UI units as keep, overridden by the user's decision to replace the React UI.
 - Rust Anything still lists 189 backend and 56 frontend obligations for the whole app; app-wide behavior remains open. Ported unit recordings cover `clampInt` (243), Models predicates (1,400), Authenticode (356), HotkeyProtocol (30), and hotkey poller state (231).
 - The original Windows target cross-built on this Linux host with .NET SDK 10.0.404 using RuntimeIdentifier=win-x64. The native Windows UI, OBS, playback, privileged hotkeys, devices, OCR, and HDR cannot run on this host.
-- Original C# and TypeScript sources remain the application path except for the HotkeyPoller extraction and Rust FFI integration described below. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust scaffolds. `rust/PORT_MAP.md` is the C# root map (3/51 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
+- The original C# and TypeScript applications remain the active release path. The new `rust/app` crate is a native eframe shell; the hotkey broker calls Rust for poller state. `rust/number-utils-rs`, `rust/models-rs`, `rust/hotkey-protocol-rs`, `rust/authenticode-rs`, and `rust/hotkey-poller-rs` are Rust ports/scaffolds. `rust/PORT_MAP.md` is the C# root map (3/51 units); `rust/frontend-map.json` snapshots the separate TypeScript map (2/14 units) from `rust-anything map Frontend --crates rust --json`.
 
 ## Gate
 
 - Run rust-anything record/build/diff/bench/gate for each bridgeable source unit. Keep the Rust Anything gate as the definition of done for each unit.
-- `rust/gate.sh` checks that the committed HotkeyProtocol reference vectors still match the original C# implementation, runs every discovered unit gate, and runs a C# smoke through the Rust hotkey FFI. When `rust/app/Cargo.toml` exists, it also runs app formatting, Clippy, and tests; until then it reports that the native app/UI checks are pending.
+- `rust/gate.sh` checks that the committed HotkeyProtocol reference vectors still match the original C# implementation, runs every discovered unit gate and the C# smoke through the Rust hotkey FFI, then runs native app formatting, Clippy, and tests. The app tests use egui_kittest for navigation and settings interaction.
 - Add Rust tests for native state, file-format, protocol, and player behavior.
 - Use egui_kittest for headless page and interaction tests, plus a Windows integration gate for window rendering, files/dialogs, signed hotkey broker, libobs, libmpv, audio devices, and representative media.
 - Rust Anything's app replay/front-door supports CLI and server behavior and does not exercise a desktop UI. Use the agreed unit and UI gates for the native desktop path; do not scaffold a server front door for Segra.
@@ -30,13 +30,14 @@ The user answered the OBS version question with “segra compatibility list”; 
 ## Order
 
 1. Done: bootstrap the migration workspace, unit-gate runner, and first verified unit gate.
-2. In progress: port portable models, settings, path rules, content formats, and local protocol contracts. The seven bridgeable message predicates are gated; native model types/defaults and integration of the Rust hotkey codec into the broker are still pending.
-3. Port the backend service graph and game integrations in dependency order; the C# analyzer finds a 33,109 LOC import knot that needs a coordinated Rust core rather than thin wrappers between mutually dependent units.
-4. Build the Windows platform layer using the researched windows/WASAPI APIs; retain the separate signed UIAccess hotkey broker behavior.
-5. Prototype libmpv inside eframe and verify simultaneous track mixing, per-track controls, seeking/rate behavior, and renderer interop before integrating the editor.
-6. Port the six pages and the video editor interactions to eframe/egui, using the existing settings, content, and local protocol compatibility requirements.
-7. Retain libobs at OBS 32.2.2 and the current FFmpeg command/binary contract; gate capture, replay buffer, HDR, multi-track recording, clipping, thumbnails, and updates on Windows.
-8. Build the Windows Velopack package and signing path. Revisit Linux implementation and packaging after the Windows checkpoint.
+2. Done: bridge portable helpers/predicates, gate the message protocol, Authenticode boundary, and hotkey state, and integrate the Rust hotkey poller into the broker. Windows DLL packaging and smoke pass in GitHub Actions run `48014541814`.
+3. In progress: build the native eframe shell and compatibility-safe Rust settings layer; flesh out the six pages and native models. The first shell has navigation, replay/library/editor surfaces, and JSON5 settings round-tripping for selected booleans.
+4. Port the backend service graph and game integrations in dependency order; the C# analyzer finds a 33,109 LOC import knot that needs a coordinated Rust core rather than thin wrappers between mutually dependent units.
+5. Build the Windows platform layer using the researched windows/WASAPI APIs; retain the separate signed UIAccess hotkey broker behavior.
+6. Prototype libmpv inside eframe and verify simultaneous track mixing, per-track controls, seeking/rate behavior, and renderer interop before integrating the editor.
+7. Port all six pages and the video editor interactions to eframe/egui, using the existing settings, content, and local protocol compatibility requirements.
+8. Retain libobs at OBS 32.2.2 and the current FFmpeg command/binary contract; gate capture, replay buffer, HDR, multi-track recording, clipping, thumbnails, and updates on Windows.
+9. Build the Windows Velopack package and signing path. Revisit Linux implementation and packaging after the Windows checkpoint.
 
 ## First unit checkpoint
 
@@ -120,10 +121,25 @@ The user asked to complete the port, authorizing continuation through the remain
 | Rust C ABI integration | C# smoke test passed on Linux using the Rust `cdylib`; injected key-state coverage includes overlap, repeated holds, release/repress, and binding-time seeding |
 | Broker compile | Windows-target .NET source build succeeded with 0 warnings and 0 errors (`PublishAot=false`); `cargo check --target x86_64-pc-windows-gnu` passed |
 | Full local gate | `rust/gate.sh` passed all five Rust Anything crates and the Rust-backed C# smoke; native app/UI checks remain pending because `rust/app/Cargo.toml` does not exist |
-| Windows native DLL | MSVC link/load smoke is configured in GitHub Actions and awaits the next push; this Linux host lacks `x86_64-w64-mingw32-gcc` |
+| Windows native DLL | MSVC link/load smoke passed in GitHub Actions run `48014541814`; this Linux host lacks `x86_64-w64-mingw32-gcc` |
 | Held-out inputs | skipped for this C# JSON-dispatcher bridge; the 231 recorded traces are checked |
 
-Keep this checkpoint partial until the Windows workflow builds and loads the MSVC DLL in the broker smoke harness. The native app UI and UIAccess packaging are still future gates.
+Keep this checkpoint partial until real Windows Authenticode fixtures verify unsigned files and signed files with matching and different signer certificates. The broker MSVC DLL smoke passes; native app and UIAccess packaging are still future gates.
+
+## Sixth milestone — native UI shell
+
+The user selected eframe/egui and directed us to complete the native port. `rust/app` now contains the first native shell for the replay buffer, clips, highlights, sessions, video editor, and settings pages. It preserves unknown settings keys and the C# loader's JSON comments/trailing-comma tolerance while updating selected existing booleans with an atomic write and `.bak` recovery copy. The libobs, libmpv, Windows platform, and feature services are not connected yet, so the app clearly shows unavailable service states.
+
+| Check | Result |
+| --- | --- |
+| Linux build | `cargo build --release` passed; native binary built at `rust/app/target/release/segra-native` |
+| App tests | 4 passed, including egui_kittest navigation and settings interaction |
+| Local lint | `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` passed |
+| Windows target | `cargo check --target x86_64-pc-windows-msvc` passed on this host |
+| Full local gate | `rust/gate.sh` passed all five Rust Anything gates, the broker FFI smoke, and native app checks |
+| Windows UI/media runtime | still pending; target check does not launch a window or test capture/playback |
+
+The native app gate is `cargo fmt`, Clippy with warnings denied, Cargo tests, and egui_kittest navigation/settings interaction tests. GitHub Actions now builds release Linux and Windows x64 app binaries and uploads each as a workflow artifact; the Windows job also retains the broker DLL smoke. Do not call this feature-complete or switch the installer until the capture, media, platform, packaging, and Windows integration gates are ported.
 
 ## Unit inventory
 

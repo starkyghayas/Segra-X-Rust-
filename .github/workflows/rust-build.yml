@@ -32,6 +32,14 @@ jobs:
         run: bash rust/gate.sh
       - name: Check Windows Authenticode code
         run: cargo clippy --all-targets --target x86_64-pc-windows-gnu --manifest-path rust/authenticode-rs/Cargo.toml -- -D warnings
+      - name: Build native Linux desktop app
+        run: cargo build --release --manifest-path rust/app/Cargo.toml
+      - name: Upload native Linux app
+        uses: actions/upload-artifact@v4
+        with:
+          name: segra-native-linux-x64
+          path: rust/app/target/release/segra-native
+          if-no-files-found: error
 
   authenticode-windows:
     name: Windows broker and Authenticode build/tests
@@ -48,6 +56,16 @@ jobs:
         run: dotnet build HotkeyBroker/Segra.Hotkeys/Segra.Hotkeys.csproj --configuration Release -p:PublishAot=false
       - name: Smoke test the Rust-backed poller in the broker wrapper
         run: dotnet run --project rust/hotkey-poller-rs/reference/HotkeyPollerSmoke.csproj --configuration Release
+      - name: Check the native eframe app for Windows
+        run: cargo check --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Build native Windows desktop app
+        run: cargo build --release --manifest-path rust/app/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Upload native Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: segra-native-windows-x64
+          path: rust/app/target/x86_64-pc-windows-msvc/release/segra-native.exe
+          if-no-files-found: error
       - name: Check formatting
         run: cargo fmt --check --manifest-path rust/authenticode-rs/Cargo.toml
       - name: Run Clippy

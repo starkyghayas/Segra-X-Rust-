@@ -1,6 +1,6 @@
 # Native Rust UI research
 
-Status: framework recommendation for review; no framework has been selected yet.
+Status: the user selected eframe/egui for the all-Rust native UI, Windows first, with Linux planned after the Windows milestone.
 
 ## Segra UI requirements found in source
 
@@ -18,9 +18,9 @@ The user has chosen to replace the React/WebView UI, target Windows first, and p
 
 Tauri is not included as a candidate: its normal desktop UI is a web frontend in a system WebView, which conflicts with the selected React/WebView replacement.
 
-## Recommendation
+## Implementation direction
 
-Evaluate `eframe`/`egui` first for the Windows milestone, while keeping backend services and UI state behind Rust modules that can later compile on Linux. It satisfies the explicit all-Rust UI direction, has first-party Windows/Linux support, and provides the low-level painting and texture building blocks for the custom editor. This is a recommendation only; it does not settle the media backend, renderer, or framework decision.
+Use `eframe`/`egui` for the Windows milestone, while keeping backend services and UI state behind Rust modules that can later compile on Linux. It satisfies the explicit all-Rust UI direction, has first-party Windows/Linux support, and provides the low-level painting and texture building blocks for the custom editor. The libmpv renderer and multi-track audio spike remain separate gates.
 
 Keep video/audio playback behind a separate player interface. Before selecting that dependency, research a Windows-capable decoder/output stack against Segra's required codecs, seek latency, multiple audio tracks, playback-rate behavior, webcam overlays, and later Linux support. Reusing the OS/browser's `<video>` implementation is not available after removing the WebView.
 

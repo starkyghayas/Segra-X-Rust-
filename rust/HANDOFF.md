@@ -66,13 +66,24 @@ The user asked to complete the full port. Rust Anything cannot bridge the intern
 - The Rust crate passed 6 Cargo tests, including a C ABI lifecycle/edge test. Rust Anything reports 5 port tests and 7 assertions; held-out cases are skipped for this C# JSON-dispatcher bridge.
 - The Windows-target broker source build and GNU target `cargo check` pass locally. This workspace lacks the MinGW linker, so only the Windows runner can link the Windows DLL.
 - The Rust-backed C# smoke passed locally against `libhotkey_poller_rs.so`, and `rust/gate.sh` passed all five unit gates plus that smoke.
-- The broker project builds the MSVC Rust DLL and copies it into build and publish outputs. GitHub Actions runs the C# smoke against that DLL; this integration check awaits the next push.
-- GitHub Actions run `48008428005` passed on commit `4a487ea` before this FFI integration. It verified the prior unit gates, broker source build, and Authenticode tests.
+- The broker project builds the MSVC Rust DLL and copies it into build and publish outputs. GitHub Actions run `48014541814` built and loaded that DLL through the C# smoke.
+- GitHub Actions run `48014541814` passed on commit `1f8909a`. Both Rust Anything gates and the Windows MSVC DLL build/load smoke succeeded.
 
-The public repository `https://github.com/starkyghayas/Segra-X-Rust-` currently contains commit `4a487ea` on `main`; this native hotkey integration is staged locally. The native app and UI/media build stages remain open.
+The public repository `https://github.com/starkyghayas/Segra-X-Rust-` contains commit `1f8909a` on `main`. Native egui app work is underway locally.
 
 ## Next step
 
-The hotkey state gate and local Rust FFI smoke are green. Push this integration and verify the Windows MSVC DLL smoke. Then continue the native Rust broker and app work under the user's instruction to complete the port; real Authenticode certificate fixtures still need Windows coverage.
+The hotkey state gate, local Rust FFI smoke, and Windows MSVC DLL smoke are green. The next gate is the native egui shell and Windows-target compile. Continue the full app/service migration under the user's instruction to complete the port; real Authenticode certificate fixtures still need Windows coverage.
 
-The native app, egui interaction tests, Windows UI/media integration job, backend migration, and final `rust-anything obligations --check` plus `app lift` remain outstanding.
+## Sixth milestone — native UI shell (in progress)
+
+The user selected eframe/egui. A new `rust/app` crate now provides the native window, six-page navigation, a custom editor timeline placeholder, and read/write support for selected settings while preserving unknown keys and JSON5 comments/trailing commas. The UI explicitly labels capture/library/player service areas as not connected; this is a UI milestone, not a complete port.
+
+- App tests: 4 passed, including egui_kittest navigation and settings interaction.
+- `cargo fmt --check` and Clippy with warnings denied passed.
+- `cargo check --target x86_64-pc-windows-msvc` passed on this Linux host.
+- Full `rust/gate.sh` passed with all five Rust Anything crates, hotkey FFI smoke, and app checks.
+- The optimized Linux desktop binary built at `rust/app/target/release/segra-native`.
+- GitHub Actions is configured to build and upload release artifacts for both Linux x64 and Windows x64; the Windows target check passed locally.
+
+Backend service migration, OBS/libmpv integration, the actual Windows window/media smoke, packaging, signed broker/certificate fixtures, and final `rust-anything obligations --check` plus `app lift` remain open.
