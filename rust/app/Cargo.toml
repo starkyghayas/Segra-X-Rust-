@@ -6,6 +6,10 @@ rust-version = "1.95"
 publish = false
 description = "Native Rust desktop shell for Segra"
 
+[[bin]]
+name = "obs_runtime_smoke"
+path = "src/bin/obs_runtime_smoke.rs"
+
 [dependencies]
 atomicwrites = "0.4"
 eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
