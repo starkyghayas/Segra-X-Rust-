@@ -21,8 +21,16 @@ fn main() -> Result<(), String> {
             | ObsRuntimeStatus::Recording { .. }
             | ObsRuntimeStatus::RecordingStopFailed { .. }
             | ObsRuntimeStatus::StoppingRecording { .. }
-            | ObsRuntimeStatus::SessionSaved { .. } => {
-                return Err("OBS bootstrap smoke unexpectedly started a recording".to_owned());
+            | ObsRuntimeStatus::SessionSaved { .. }
+            | ObsRuntimeStatus::StartingReplayBuffer { .. }
+            | ObsRuntimeStatus::ReplayBuffering { .. }
+            | ObsRuntimeStatus::SavingReplayBuffer { .. }
+            | ObsRuntimeStatus::ReplayBufferSaved { .. }
+            | ObsRuntimeStatus::ReplayBufferSaveFailed { .. }
+            | ObsRuntimeStatus::StoppingReplayBuffer { .. }
+            | ObsRuntimeStatus::ReplayBufferStopFailed { .. }
+            | ObsRuntimeStatus::ReplayBufferStopped { .. } => {
+                return Err("OBS bootstrap smoke unexpectedly started a capture output".to_owned());
             }
             ObsRuntimeStatus::Failed(error) => return Err(error),
             ObsRuntimeStatus::Stopped => return Err("OBS runtime worker stopped early".to_owned()),

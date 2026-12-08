@@ -1,12 +1,11 @@
 use libloading::Library;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
-#[cfg(windows)]
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 type Startup = unsafe extern "C" fn(*const c_char, *const c_char, *mut c_void) -> bool;
 type Shutdown = unsafe extern "C" fn();
@@ -56,6 +55,17 @@ type ObsOutputForceStop = unsafe extern "C" fn(*mut c_void);
 type ObsOutputActive = unsafe extern "C" fn(*const c_void) -> bool;
 type ObsOutputGetLastError = unsafe extern "C" fn(*mut c_void) -> *const c_char;
 type ObsOutputRelease = unsafe extern "C" fn(*mut c_void);
+type ObsOutputGetSignalHandler = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
+type ObsOutputGetProcHandler = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
+type ObsProcHandlerCall = unsafe extern "C" fn(*mut c_void, *const c_char, *mut c_void) -> bool;
+type ObsSignalCallback = unsafe extern "C" fn(*mut c_void, *mut c_void);
+type SignalHandlerConnectRef =
+    unsafe extern "C" fn(*mut c_void, *const c_char, ObsSignalCallback, *mut c_void);
+type SignalHandlerDisconnect = SignalHandlerConnectRef;
+type ObsCalldataCreate = unsafe extern "C" fn() -> *mut c_void;
+type ObsCalldataDestroy = unsafe extern "C" fn(*mut c_void);
+type ObsCalldataGetString =
+    unsafe extern "C" fn(*const c_void, *const c_char, *mut *const c_char) -> bool;
 
 #[derive(Clone, Copy)]
 struct ObsApi {
@@ -87,6 +97,14 @@ struct ObsApi {
     output_active: ObsOutputActive,
     output_get_last_error: ObsOutputGetLastError,
     output_release: ObsOutputRelease,
+    output_get_signal_handler: ObsOutputGetSignalHandler,
+    output_get_proc_handler: ObsOutputGetProcHandler,
+    proc_handler_call: ObsProcHandlerCall,
+    signal_handler_connect_ref: SignalHandlerConnectRef,
+    signal_handler_disconnect: SignalHandlerDisconnect,
+    calldata_create: ObsCalldataCreate,
+    calldata_destroy: ObsCalldataDestroy,
+    calldata_get_string: ObsCalldataGetString,
 }
 
 impl ObsApi {
@@ -124,6 +142,18 @@ impl ObsApi {
             output_active: unsafe { symbol(library, b"obs_output_active\0")? },
             output_get_last_error: unsafe { symbol(library, b"obs_output_get_last_error\0")? },
             output_release: unsafe { symbol(library, b"obs_output_release\0")? },
+            output_get_signal_handler: unsafe {
+                symbol(library, b"obs_output_get_signal_handler\0")?
+            },
+            output_get_proc_handler: unsafe { symbol(library, b"obs_output_get_proc_handler\0")? },
+            proc_handler_call: unsafe { symbol(library, b"proc_handler_call\0")? },
+            signal_handler_connect_ref: unsafe {
+                symbol(library, b"signal_handler_connect_ref\0")?
+            },
+            signal_handler_disconnect: unsafe { symbol(library, b"signal_handler_disconnect\0")? },
+            calldata_create: unsafe { symbol(library, b"calldata_create\0")? },
+            calldata_destroy: unsafe { symbol(library, b"calldata_destroy\0")? },
+            calldata_get_string: unsafe { symbol(library, b"calldata_get_string\0")? },
         })
     }
 }
@@ -246,6 +276,8 @@ impl RecordingVideoConfig {
 struct ManualSessionRequest {
     output_path: PathBuf,
     metadata_directory: PathBuf,
+    replay_buffer_directory: PathBuf,
+    replay_metadata_directory: PathBuf,
     created_at_unix_seconds: u64,
     capture_target: DisplayCaptureTarget,
     video: RecordingVideoConfig,
@@ -255,6 +287,9 @@ struct ManualSessionRequest {
     max_bitrate_kbps: i64,
     crf: i64,
     cq_level: i64,
+    replay_buffer_duration_seconds: i64,
+    replay_buffer_max_size_mb: i64,
+    clear_replay_buffer_after_save: bool,
 }
 
 impl ManualSessionRequest {
@@ -297,10 +332,13 @@ impl ManualSessionRequest {
             _ => "VBR".to_owned(),
         };
         let output_directory = content_root.join("Full Sessions").join("Manual Recording");
+        let replay_buffer_directory = content_root.join("Replay Buffers").join("Manual Recording");
         let output_path = output_directory.join(format!("segra-{}.mp4", timestamp.as_millis()));
         Ok(Self {
             output_path,
             metadata_directory: cache_root.join("metadata").join("Full Sessions"),
+            replay_buffer_directory,
+            replay_metadata_directory: cache_root.join("metadata").join("Replay Buffers"),
             created_at_unix_seconds: timestamp.as_secs(),
             capture_target: target,
             video,
@@ -310,6 +348,13 @@ impl ManualSessionRequest {
             max_bitrate_kbps: settings.int_value("maxBitrate", 70).clamp(1, 300) * 1000,
             crf: settings.int_value("crfValue", 23).clamp(0, 51),
             cq_level: settings.int_value("cqLevel", 20).clamp(0, 51),
+            replay_buffer_duration_seconds: settings
+                .int_value("replayBufferDuration", 30)
+                .clamp(5, 600),
+            replay_buffer_max_size_mb: settings
+                .int_value("replayBufferMaxSize", 1000)
+                .clamp(100, 5000),
+            clear_replay_buffer_after_save: settings.bool_value("clearReplayBufferAfterSave", true),
         })
     }
 }
@@ -409,6 +454,39 @@ pub enum ObsRuntimeStatus {
         version: String,
         path: PathBuf,
     },
+    StartingReplayBuffer {
+        version: String,
+    },
+    ReplayBuffering {
+        version: String,
+        directory: PathBuf,
+    },
+    SavingReplayBuffer {
+        version: String,
+        directory: PathBuf,
+    },
+    ReplayBufferSaved {
+        version: String,
+        path: PathBuf,
+        directory: PathBuf,
+    },
+    ReplayBufferSaveFailed {
+        version: String,
+        directory: PathBuf,
+        error: String,
+    },
+    StoppingReplayBuffer {
+        version: String,
+        directory: PathBuf,
+    },
+    ReplayBufferStopFailed {
+        version: String,
+        directory: PathBuf,
+        error: String,
+    },
+    ReplayBufferStopped {
+        version: String,
+    },
     Failed(String),
     Stopped,
 }
@@ -442,6 +520,43 @@ impl ObsRuntimeStatus {
             Self::SessionSaved { version, path } => {
                 format!("OBS {version} saved the session to {}", path.display())
             }
+            Self::StartingReplayBuffer { version } => {
+                format!("OBS {version} is starting the replay buffer")
+            }
+            Self::ReplayBuffering { version, directory } => format!(
+                "OBS {version} is buffering replays for saving under {}",
+                directory.display()
+            ),
+            Self::SavingReplayBuffer { version, directory } => format!(
+                "OBS {version} is saving a replay buffer file under {}",
+                directory.display()
+            ),
+            Self::ReplayBufferSaved { version, path, .. } => {
+                format!("OBS {version} saved the replay to {}", path.display())
+            }
+            Self::ReplayBufferSaveFailed {
+                version,
+                directory,
+                error,
+            } => format!(
+                "OBS {version} could not save a replay under {}: {error}",
+                directory.display()
+            ),
+            Self::StoppingReplayBuffer { version, directory } => format!(
+                "OBS {version} is stopping the replay buffer in {}",
+                directory.display()
+            ),
+            Self::ReplayBufferStopFailed {
+                version,
+                directory,
+                error,
+            } => format!(
+                "OBS {version} could not stop the replay buffer in {}: {error}",
+                directory.display()
+            ),
+            Self::ReplayBufferStopped { version } => {
+                format!("OBS {version} stopped the replay buffer")
+            }
             Self::Failed(error) => format!("OBS is unavailable: {error}"),
             Self::Stopped => "OBS runtime stopped".to_owned(),
         }
@@ -457,6 +572,14 @@ impl ObsRuntimeStatus {
                 | Self::RecordingStopFailed { .. }
                 | Self::StoppingRecording { .. }
                 | Self::SessionSaved { .. }
+                | Self::StartingReplayBuffer { .. }
+                | Self::ReplayBuffering { .. }
+                | Self::SavingReplayBuffer { .. }
+                | Self::ReplayBufferSaved { .. }
+                | Self::ReplayBufferSaveFailed { .. }
+                | Self::StoppingReplayBuffer { .. }
+                | Self::ReplayBufferStopFailed { .. }
+                | Self::ReplayBufferStopped { .. }
         )
     }
 }
@@ -464,14 +587,34 @@ impl ObsRuntimeStatus {
 fn can_start_manual_session(status: &ObsRuntimeStatus) -> bool {
     matches!(
         status,
-        ObsRuntimeStatus::CanvasReady { .. } | ObsRuntimeStatus::SessionSaved { .. }
+        ObsRuntimeStatus::CanvasReady { .. }
+            | ObsRuntimeStatus::SessionSaved { .. }
+            | ObsRuntimeStatus::ReplayBufferStopped { .. }
+    )
+}
+
+fn can_start_replay_buffer(status: &ObsRuntimeStatus) -> bool {
+    matches!(
+        status,
+        ObsRuntimeStatus::CanvasReady { .. }
+            | ObsRuntimeStatus::SessionSaved { .. }
+            | ObsRuntimeStatus::ReplayBufferStopped { .. }
+    )
+}
+
+fn can_save_replay_buffer(status: &ObsRuntimeStatus) -> bool {
+    matches!(
+        status,
+        ObsRuntimeStatus::ReplayBuffering { .. }
+            | ObsRuntimeStatus::ReplayBufferSaved { .. }
+            | ObsRuntimeStatus::ReplayBufferSaveFailed { .. }
     )
 }
 
 #[cfg(windows)]
 fn canvas_ready_message(version: &str) -> String {
     format!(
-        "OBS {version} idle canvas and audio are ready; manual desktop sessions are available, replay-buffer capture is still pending"
+        "OBS {version} idle canvas and audio are ready; Windows manual sessions and replay-buffer capture are available"
     )
 }
 
@@ -486,6 +629,9 @@ enum Command {
     Initialize { configure_canvas: bool },
     StartManualSession(ManualSessionRequest),
     StopManualSession,
+    StartReplayBuffer(ManualSessionRequest),
+    SaveReplayBuffer,
+    StopReplayBuffer,
     Shutdown,
 }
 
@@ -600,6 +746,95 @@ impl Default for ObsRuntimeService {
                             };
                             set_status(&worker_status, status);
                         }
+                        Command::StartReplayBuffer(request) => {
+                            let status = match runtime.as_mut() {
+                                Some(initialized) => {
+                                    set_status(
+                                        &worker_status,
+                                        ObsRuntimeStatus::StartingReplayBuffer {
+                                            version: initialized.version.clone(),
+                                        },
+                                    );
+                                    match initialized.start_replay_buffer(request) {
+                                        Ok(directory) => ObsRuntimeStatus::ReplayBuffering {
+                                            version: initialized.version.clone(),
+                                            directory,
+                                        },
+                                        Err(error) => ObsRuntimeStatus::Failed(error),
+                                    }
+                                }
+                                None => ObsRuntimeStatus::Failed(
+                                    "start OBS before starting a replay buffer".to_owned(),
+                                ),
+                            };
+                            set_status(&worker_status, status);
+                        }
+                        Command::SaveReplayBuffer => {
+                            let status = match runtime.as_mut() {
+                                Some(initialized) => {
+                                    let version = initialized.version.clone();
+                                    let directory = initialized
+                                        .replay_buffer
+                                        .as_ref()
+                                        .map(|buffer| buffer.directory.clone())
+                                        .unwrap_or_default();
+                                    set_status(
+                                        &worker_status,
+                                        ObsRuntimeStatus::SavingReplayBuffer {
+                                            version: version.clone(),
+                                            directory: directory.clone(),
+                                        },
+                                    );
+                                    match initialized.save_replay_buffer() {
+                                        Ok(path) => ObsRuntimeStatus::ReplayBufferSaved {
+                                            version,
+                                            path,
+                                            directory,
+                                        },
+                                        Err(error) => ObsRuntimeStatus::ReplayBufferSaveFailed {
+                                            version,
+                                            directory,
+                                            error,
+                                        },
+                                    }
+                                }
+                                None => ObsRuntimeStatus::Failed(
+                                    "OBS runtime is not initialized".to_owned(),
+                                ),
+                            };
+                            set_status(&worker_status, status);
+                        }
+                        Command::StopReplayBuffer => {
+                            let status = match runtime.as_mut() {
+                                Some(initialized) => {
+                                    let version = initialized.version.clone();
+                                    let directory = initialized
+                                        .replay_buffer
+                                        .as_ref()
+                                        .map(|buffer| buffer.directory.clone())
+                                        .unwrap_or_default();
+                                    set_status(
+                                        &worker_status,
+                                        ObsRuntimeStatus::StoppingReplayBuffer {
+                                            version: version.clone(),
+                                            directory: directory.clone(),
+                                        },
+                                    );
+                                    match initialized.stop_replay_buffer() {
+                                        Ok(()) => ObsRuntimeStatus::ReplayBufferStopped { version },
+                                        Err(error) => ObsRuntimeStatus::ReplayBufferStopFailed {
+                                            version,
+                                            directory,
+                                            error,
+                                        },
+                                    }
+                                }
+                                None => ObsRuntimeStatus::Failed(
+                                    "OBS runtime is not initialized".to_owned(),
+                                ),
+                            };
+                            set_status(&worker_status, status);
+                        }
                         Command::Shutdown => break,
                     }
                 }
@@ -632,7 +867,8 @@ impl ObsRuntimeService {
         }
         let version = match current_status {
             ObsRuntimeStatus::CanvasReady { version }
-            | ObsRuntimeStatus::SessionSaved { version, .. } => version,
+            | ObsRuntimeStatus::SessionSaved { version, .. }
+            | ObsRuntimeStatus::ReplayBufferStopped { version } => version,
             _ => return,
         };
         match ManualSessionRequest::from_settings(settings) {
@@ -672,12 +908,90 @@ impl ObsRuntimeService {
         }
     }
 
+    pub fn start_replay_buffer(&self, settings: &crate::SettingsDocument) {
+        if !can_start_replay_buffer(&self.status()) {
+            return;
+        }
+        let version = match self.status() {
+            ObsRuntimeStatus::CanvasReady { version }
+            | ObsRuntimeStatus::SessionSaved { version, .. }
+            | ObsRuntimeStatus::ReplayBufferStopped { version } => version,
+            _ => return,
+        };
+        match ManualSessionRequest::from_settings(settings) {
+            Ok(request) => {
+                set_status(
+                    &self.status,
+                    ObsRuntimeStatus::StartingReplayBuffer {
+                        version: version.clone(),
+                    },
+                );
+                if let Err(error) = self.sender.send(Command::StartReplayBuffer(request)) {
+                    set_status(
+                        &self.status,
+                        ObsRuntimeStatus::Failed(format!("could not start replay buffer: {error}")),
+                    );
+                }
+            }
+            Err(error) => set_status(&self.status, ObsRuntimeStatus::Failed(error)),
+        }
+    }
+
+    pub fn save_replay_buffer(&self) {
+        if !can_save_replay_buffer(&self.status()) {
+            return;
+        }
+        let (version, directory) = match self.status() {
+            ObsRuntimeStatus::ReplayBuffering { version, directory }
+            | ObsRuntimeStatus::ReplayBufferSaved {
+                version, directory, ..
+            }
+            | ObsRuntimeStatus::ReplayBufferSaveFailed {
+                version, directory, ..
+            } => (version, directory),
+            _ => return,
+        };
+        set_status(
+            &self.status,
+            ObsRuntimeStatus::SavingReplayBuffer { version, directory },
+        );
+        if let Err(error) = self.sender.send(Command::SaveReplayBuffer) {
+            set_status(
+                &self.status,
+                ObsRuntimeStatus::Failed(format!("could not save replay buffer: {error}")),
+            );
+        }
+    }
+
+    pub fn stop_replay_buffer(&self) {
+        let (version, directory) = match self.status() {
+            ObsRuntimeStatus::ReplayBuffering { version, directory }
+            | ObsRuntimeStatus::ReplayBufferSaved {
+                version, directory, ..
+            }
+            | ObsRuntimeStatus::ReplayBufferSaveFailed {
+                version, directory, ..
+            }
+            | ObsRuntimeStatus::ReplayBufferStopFailed {
+                version, directory, ..
+            } => (version, directory),
+            _ => return,
+        };
+        set_status(
+            &self.status,
+            ObsRuntimeStatus::StoppingReplayBuffer { version, directory },
+        );
+        if let Err(error) = self.sender.send(Command::StopReplayBuffer) {
+            set_status(
+                &self.status,
+                ObsRuntimeStatus::Failed(format!("could not stop replay buffer: {error}")),
+            );
+        }
+    }
+
     fn start(&self, configure_canvas: bool) {
         let current = self.status();
-        if matches!(
-            current,
-            ObsRuntimeStatus::Starting | ObsRuntimeStatus::CanvasReady { .. }
-        ) {
+        if matches!(current, ObsRuntimeStatus::Starting) || current.is_initialized() {
             return;
         }
         set_status(&self.status, ObsRuntimeStatus::Starting);
@@ -739,6 +1053,221 @@ struct ObsRecording {
     metadata_directory: PathBuf,
     created_at_unix_seconds: u64,
     started_at: Instant,
+}
+
+struct ObsReplayBuffer {
+    api: ObsApi,
+    scene: *mut c_void,
+    video_encoder: *mut c_void,
+    audio_encoder: *mut c_void,
+    output: *mut c_void,
+    program_source_set: bool,
+    signal_handler: *mut c_void,
+    saved_signal_sender: Box<Sender<()>>,
+    saved_signal_receiver: std::sync::mpsc::Receiver<()>,
+    directory: PathBuf,
+    metadata_directory: PathBuf,
+    max_duration_seconds: i64,
+    clear_after_save: bool,
+    started_at: Instant,
+}
+
+unsafe extern "C" fn replay_saved_callback(data: *mut c_void, _calldata: *mut c_void) {
+    if !data.is_null() {
+        let sender = unsafe { &*(data.cast::<Sender<()>>()) };
+        let _ = sender.send(());
+    }
+}
+
+impl ObsReplayBuffer {
+    fn new(api: ObsApi, request: &ManualSessionRequest) -> Self {
+        let (sender, receiver) = mpsc::channel();
+        Self {
+            api,
+            scene: std::ptr::null_mut(),
+            video_encoder: std::ptr::null_mut(),
+            audio_encoder: std::ptr::null_mut(),
+            output: std::ptr::null_mut(),
+            program_source_set: false,
+            signal_handler: std::ptr::null_mut(),
+            saved_signal_sender: Box::new(sender),
+            saved_signal_receiver: receiver,
+            directory: request.replay_buffer_directory.clone(),
+            metadata_directory: request.replay_metadata_directory.clone(),
+            max_duration_seconds: request.replay_buffer_duration_seconds,
+            clear_after_save: request.clear_replay_buffer_after_save,
+            started_at: Instant::now(),
+        }
+    }
+
+    fn connect_saved_signal(&mut self) -> Result<(), String> {
+        let handler = unsafe { (self.api.output_get_signal_handler)(self.output) };
+        if handler.is_null() {
+            return Err("OBS replay-buffer output did not expose its signal handler".to_owned());
+        }
+        let signal = CString::new("saved").expect("static signal name");
+        unsafe {
+            (self.api.signal_handler_connect_ref)(
+                handler,
+                signal.as_ptr(),
+                replay_saved_callback,
+                self.saved_signal_sender.as_mut() as *mut Sender<()> as *mut c_void,
+            )
+        };
+        self.signal_handler = handler;
+        Ok(())
+    }
+
+    fn start(&mut self) -> Result<(), String> {
+        if self.output.is_null() {
+            return Err("OBS replay-buffer output was not created".to_owned());
+        }
+        if !unsafe { (self.api.output_start)(self.output) } {
+            return Err(output_error(&self.api, self.output));
+        }
+        self.started_at = Instant::now();
+        Ok(())
+    }
+
+    fn save(&mut self) -> Result<PathBuf, String> {
+        if self.output.is_null() || !unsafe { (self.api.output_active)(self.output) } {
+            return Err("OBS replay buffer is not active".to_owned());
+        }
+        let proc_handler = unsafe { (self.api.output_get_proc_handler)(self.output) };
+        if proc_handler.is_null() {
+            return Err("OBS replay buffer did not expose its procedure handler".to_owned());
+        }
+        let save_proc = CString::new("save").expect("static replay-buffer procedure");
+        if !unsafe {
+            (self.api.proc_handler_call)(proc_handler, save_proc.as_ptr(), std::ptr::null_mut())
+        } {
+            return Err("OBS rejected the replay-buffer save request".to_owned());
+        }
+        self.saved_signal_receiver
+            .recv_timeout(Duration::from_secs(15 * 60))
+            .map_err(|error| match error {
+                std::sync::mpsc::RecvTimeoutError::Timeout => {
+                    "OBS did not confirm the replay save within 15 minutes".to_owned()
+                }
+                std::sync::mpsc::RecvTimeoutError::Disconnected => {
+                    "OBS replay-save signal channel was disconnected".to_owned()
+                }
+            })?;
+        let path = self.last_replay_path()?;
+        if !path.is_file() {
+            return Err(format!(
+                "OBS confirmed the replay save but the file is missing: {}",
+                path.display()
+            ));
+        }
+        write_replay_metadata(self, &path)?;
+        if self.clear_after_save {
+            self.restart_after_save()?;
+        }
+        Ok(path)
+    }
+
+    fn last_replay_path(&self) -> Result<PathBuf, String> {
+        let proc_handler = unsafe { (self.api.output_get_proc_handler)(self.output) };
+        if proc_handler.is_null() {
+            return Err("OBS replay buffer did not expose its procedure handler".to_owned());
+        }
+        let calldata = unsafe { (self.api.calldata_create)() };
+        if calldata.is_null() {
+            return Err("could not allocate OBS replay path data".to_owned());
+        }
+        let procedure = CString::new("get_last_replay").expect("static replay-buffer procedure");
+        let key = CString::new("path").expect("static OBS calldata key");
+        let result = (|| {
+            if !unsafe { (self.api.proc_handler_call)(proc_handler, procedure.as_ptr(), calldata) }
+            {
+                return Err("OBS could not return the last replay path".to_owned());
+            }
+            let mut value = std::ptr::null();
+            if !unsafe { (self.api.calldata_get_string)(calldata, key.as_ptr(), &mut value) }
+                || value.is_null()
+            {
+                return Err("OBS returned an empty replay path".to_owned());
+            }
+            let path = unsafe { CStr::from_ptr(value) }
+                .to_string_lossy()
+                .into_owned();
+            if path.trim().is_empty() {
+                return Err("OBS returned an empty replay path".to_owned());
+            }
+            Ok(PathBuf::from(path))
+        })();
+        unsafe { (self.api.calldata_destroy)(calldata) };
+        result
+    }
+
+    fn restart_after_save(&mut self) -> Result<(), String> {
+        if unsafe { (self.api.output_active)(self.output) } {
+            unsafe { (self.api.output_stop)(self.output) };
+            if !wait_for_output_stop(&self.api, self.output, Duration::from_secs(30)) {
+                unsafe { (self.api.output_force_stop)(self.output) };
+                if !wait_for_output_stop(&self.api, self.output, Duration::from_secs(5)) {
+                    return Err("OBS replay buffer did not stop before its reset".to_owned());
+                }
+            }
+        }
+        self.start()
+    }
+
+    fn stop(&mut self) -> Result<(), String> {
+        if !self.output.is_null() && unsafe { (self.api.output_active)(self.output) } {
+            unsafe { (self.api.output_stop)(self.output) };
+            if !wait_for_output_stop(&self.api, self.output, Duration::from_secs(30)) {
+                unsafe { (self.api.output_force_stop)(self.output) };
+                if !wait_for_output_stop(&self.api, self.output, Duration::from_secs(5)) {
+                    return Err("OBS replay buffer did not stop after a forced stop".to_owned());
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn release_handles(&mut self) {
+        if !self.signal_handler.is_null() {
+            let signal = CString::new("saved").expect("static signal name");
+            unsafe {
+                (self.api.signal_handler_disconnect)(
+                    self.signal_handler,
+                    signal.as_ptr(),
+                    replay_saved_callback,
+                    self.saved_signal_sender.as_mut() as *mut Sender<()> as *mut c_void,
+                )
+            };
+            self.signal_handler = std::ptr::null_mut();
+        }
+        if self.program_source_set {
+            unsafe { (self.api.set_output_source)(0, std::ptr::null_mut()) };
+            self.program_source_set = false;
+        }
+        if !self.output.is_null() {
+            unsafe { (self.api.output_release)(self.output) };
+            self.output = std::ptr::null_mut();
+        }
+        if !self.video_encoder.is_null() {
+            unsafe { (self.api.encoder_release)(self.video_encoder) };
+            self.video_encoder = std::ptr::null_mut();
+        }
+        if !self.audio_encoder.is_null() {
+            unsafe { (self.api.encoder_release)(self.audio_encoder) };
+            self.audio_encoder = std::ptr::null_mut();
+        }
+        if !self.scene.is_null() {
+            unsafe { (self.api.scene_release)(self.scene) };
+            self.scene = std::ptr::null_mut();
+        }
+    }
+}
+
+impl Drop for ObsReplayBuffer {
+    fn drop(&mut self) {
+        let _ = self.stop();
+        self.release_handles();
+    }
 }
 
 impl ObsRecording {
@@ -832,6 +1361,7 @@ struct ObsRuntime {
     version: String,
     modules_loaded: bool,
     recording: Option<ObsRecording>,
+    replay_buffer: Option<ObsReplayBuffer>,
     #[cfg(windows)]
     com_initialized: bool,
 }
@@ -907,6 +1437,7 @@ impl ObsRuntime {
             version,
             modules_loaded: false,
             recording: None,
+            replay_buffer: None,
             #[cfg(windows)]
             com_initialized,
         })
@@ -935,6 +1466,9 @@ impl ObsRuntime {
     }
 
     fn start_manual_session(&mut self, request: ManualSessionRequest) -> Result<PathBuf, String> {
+        if self.replay_buffer.is_some() {
+            return Err("stop the replay buffer before starting a session recording".to_owned());
+        }
         if self.recording.is_some() {
             return Err("a native session recording is already active".to_owned());
         }
@@ -1133,6 +1667,182 @@ impl ObsRuntime {
         }
         self.modules_loaded = true;
     }
+
+    fn start_replay_buffer(&mut self, request: ManualSessionRequest) -> Result<PathBuf, String> {
+        if self.recording.is_some() {
+            return Err("stop the session recording before starting a replay buffer".to_owned());
+        }
+        if self.replay_buffer.is_some() {
+            return Err("a native replay buffer is already active".to_owned());
+        }
+        if !self.modules_loaded {
+            self.load_modules();
+        }
+        std::fs::create_dir_all(&request.replay_buffer_directory)
+            .map_err(|error| format!("could not create replay buffer folder: {error}"))?;
+        std::fs::create_dir_all(&request.replay_metadata_directory)
+            .map_err(|error| format!("could not create replay metadata folder: {error}"))?;
+
+        let graphics_module = CString::new(graphics_module_name())
+            .map_err(|_| "OBS graphics module contains a NUL byte".to_owned())?;
+        let mut video = recording_video_info(&graphics_module, request.video);
+        let reset_result = unsafe { (self.reset_video)(&mut video) };
+        if reset_result != 0 {
+            return Err(format!(
+                "obs_reset_video failed with status {reset_result} for {}x{} at {} FPS",
+                request.video.output_width, request.video.output_height, request.video.frame_rate
+            ));
+        }
+        unsafe { (self.set_video_levels)(SDR_WHITE_LEVEL, HDR_NOMINAL_PEAK_LEVEL) };
+
+        let target = request.capture_target.clone();
+        let mut buffer = ObsReplayBuffer::new(self.api, &request);
+        let capture_settings = ObsDataHandle::new(&self.api)?;
+        capture_settings.set_string(&self.api, "monitor_id", &target.device_id)?;
+        capture_settings.set_int(&self.api, "monitor", target.index.into())?;
+        capture_settings.set_bool(&self.api, "capture_cursor", true)?;
+        capture_settings.set_int(&self.api, "method", 0)?;
+        let capture_id = CString::new("monitor_capture").expect("static source ID");
+        let capture_name =
+            CString::new("Segra Replay Display Capture").expect("static source name");
+        let capture = unsafe {
+            (self.api.source_create)(
+                capture_id.as_ptr(),
+                capture_name.as_ptr(),
+                capture_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if capture.is_null() {
+            return Err("OBS could not create the primary display capture source".to_owned());
+        }
+        let scene_name = CString::new("Segra Replay Buffer").expect("static scene name");
+        buffer.scene = unsafe { (self.api.scene_create)(scene_name.as_ptr()) };
+        if buffer.scene.is_null() {
+            unsafe { (self.api.source_release)(capture) };
+            return Err("OBS could not create the replay-buffer scene".to_owned());
+        }
+        let scene_item = unsafe { (self.api.scene_add)(buffer.scene, capture) };
+        unsafe { (self.api.source_release)(capture) };
+        if scene_item.is_null() {
+            return Err("OBS could not add display capture to the replay-buffer scene".to_owned());
+        }
+        let audio_source = self.create_default_desktop_audio_source();
+        if !audio_source.is_null() {
+            let audio_item = unsafe { (self.api.scene_add)(buffer.scene, audio_source) };
+            unsafe { (self.api.source_release)(audio_source) };
+            if audio_item.is_null() {
+                return Err("OBS could not add desktop audio to the replay-buffer scene".to_owned());
+            }
+        }
+        let scene_source = unsafe { (self.api.scene_get_source)(buffer.scene) };
+        if scene_source.is_null() {
+            return Err("OBS replay-buffer scene did not expose a source".to_owned());
+        }
+        unsafe { (self.api.set_output_source)(0, scene_source) };
+        buffer.program_source_set = true;
+
+        let video_settings = ObsDataHandle::new(&self.api)?;
+        configure_x264_settings(&self.api, &video_settings, &request)?;
+        let x264_id = CString::new("obs_x264").expect("static encoder ID");
+        let video_name = CString::new("Segra Replay Video").expect("static encoder name");
+        buffer.video_encoder = unsafe {
+            (self.api.video_encoder_create)(
+                x264_id.as_ptr(),
+                video_name.as_ptr(),
+                video_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if buffer.video_encoder.is_null() {
+            return Err("OBS could not create its x264 replay encoder".to_owned());
+        }
+        let video_context = unsafe { (self.api.get_video)() };
+        if video_context.is_null() {
+            return Err("OBS did not expose its replay video context after reset".to_owned());
+        }
+        unsafe { (self.api.encoder_set_video)(buffer.video_encoder, video_context) };
+
+        let audio_settings = ObsDataHandle::new(&self.api)?;
+        audio_settings.set_int(&self.api, "bitrate", 128)?;
+        let aac_id = CString::new("ffmpeg_aac").expect("static encoder ID");
+        let audio_name = CString::new("Segra Replay Audio").expect("static encoder name");
+        buffer.audio_encoder = unsafe {
+            (self.api.audio_encoder_create)(
+                aac_id.as_ptr(),
+                audio_name.as_ptr(),
+                audio_settings.raw,
+                0,
+                std::ptr::null_mut(),
+            )
+        };
+        if buffer.audio_encoder.is_null() {
+            return Err("OBS could not create its AAC replay encoder".to_owned());
+        }
+        let audio_context = unsafe { (self.api.get_audio)() };
+        if audio_context.is_null() {
+            return Err("OBS did not expose its replay audio context".to_owned());
+        }
+        unsafe { (self.api.encoder_set_audio)(buffer.audio_encoder, audio_context) };
+
+        let output_settings = ObsDataHandle::new(&self.api)?;
+        output_settings.set_int(
+            &self.api,
+            "max_time_sec",
+            request.replay_buffer_duration_seconds,
+        )?;
+        output_settings.set_int(&self.api, "max_size_mb", request.replay_buffer_max_size_mb)?;
+        output_settings.set_string(
+            &self.api,
+            "directory",
+            &request.replay_buffer_directory.to_string_lossy(),
+        )?;
+        output_settings.set_string(&self.api, "format", "%CCYY-%MM-%DD_%hh-%mm-%ss")?;
+        output_settings.set_string(&self.api, "extension", "mp4")?;
+        output_settings.set_int(&self.api, "tracks", 1)?;
+        let output_id = CString::new("replay_buffer").expect("static output ID");
+        let output_name = CString::new("replay_buffer_output").expect("static output name");
+        buffer.output = unsafe {
+            (self.api.output_create)(
+                output_id.as_ptr(),
+                output_name.as_ptr(),
+                output_settings.raw,
+                std::ptr::null_mut(),
+            )
+        };
+        if buffer.output.is_null() {
+            return Err("OBS could not create its replay-buffer output".to_owned());
+        }
+        unsafe {
+            (self.api.output_set_video_encoder)(buffer.output, buffer.video_encoder);
+            (self.api.output_set_audio_encoder)(buffer.output, buffer.audio_encoder, 0);
+        }
+        buffer.connect_saved_signal()?;
+        buffer.start()?;
+        let directory = buffer.directory.clone();
+        self.replay_buffer = Some(buffer);
+        Ok(directory)
+    }
+
+    fn save_replay_buffer(&mut self) -> Result<PathBuf, String> {
+        let buffer = self
+            .replay_buffer
+            .as_mut()
+            .ok_or_else(|| "no native replay buffer is active".to_owned())?;
+        buffer.save()
+    }
+
+    fn stop_replay_buffer(&mut self) -> Result<(), String> {
+        let Some(mut buffer) = self.replay_buffer.take() else {
+            return Ok(());
+        };
+        if let Err(error) = buffer.stop() {
+            self.replay_buffer = Some(buffer);
+            return Err(error);
+        }
+        buffer.release_handles();
+        self.configure_idle_canvas()
+    }
 }
 
 fn configure_x264_settings(
@@ -1179,6 +1889,180 @@ fn output_error(api: &ObsApi, output: *mut c_void) -> String {
             format!("OBS failed to start recording: {message}")
         }
     }
+}
+
+fn wait_for_output_stop(api: &ObsApi, output: *mut c_void, timeout: Duration) -> bool {
+    let started = Instant::now();
+    while started.elapsed() < timeout {
+        if !unsafe { (api.output_active)(output) } {
+            return true;
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+    !unsafe { (api.output_active)(output) }
+}
+
+#[derive(Clone, Copy)]
+struct Mp4Box {
+    kind: [u8; 4],
+    payload_start: u64,
+    end: u64,
+}
+
+fn child_mp4_box(
+    file: &mut std::fs::File,
+    start: u64,
+    end: u64,
+    wanted: [u8; 4],
+) -> std::io::Result<Option<Mp4Box>> {
+    let mut offset = start;
+    while offset.saturating_add(8) <= end {
+        file.seek(SeekFrom::Start(offset))?;
+        let mut header = [0; 16];
+        file.read_exact(&mut header[..8])?;
+        let short_size = u32::from_be_bytes(header[..4].try_into().expect("4-byte size"));
+        let kind: [u8; 4] = header[4..8].try_into().expect("4-byte box type");
+        let (header_size, box_size) = if short_size == 1 {
+            file.read_exact(&mut header[8..16])?;
+            (
+                16_u64,
+                u64::from_be_bytes(header[8..16].try_into().expect("8-byte size")),
+            )
+        } else if short_size == 0 {
+            (8, end - offset)
+        } else {
+            (8, u64::from(short_size))
+        };
+        if box_size < header_size || box_size > end.saturating_sub(offset) {
+            return Ok(None);
+        }
+        let item = Mp4Box {
+            kind,
+            payload_start: offset + header_size,
+            end: offset + box_size,
+        };
+        if item.kind == wanted {
+            return Ok(Some(item));
+        }
+        offset += box_size;
+    }
+    Ok(None)
+}
+
+fn mp4_duration(path: &Path) -> Option<Duration> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let file_end = file.metadata().ok()?.len();
+    let moov = child_mp4_box(&mut file, 0, file_end, *b"moov").ok()??;
+    if let Some(mvhd) = child_mp4_box(&mut file, moov.payload_start, moov.end, *b"mvhd").ok()?
+        && let Some(duration) = mp4_header_duration(&mut file, mvhd)
+    {
+        return Some(duration);
+    }
+    let mut cursor = moov.payload_start;
+    while let Some(track) = child_mp4_box(&mut file, cursor, moov.end, *b"trak").ok()? {
+        if let Some(media) =
+            child_mp4_box(&mut file, track.payload_start, track.end, *b"mdia").ok()?
+            && let Some(mdhd) =
+                child_mp4_box(&mut file, media.payload_start, media.end, *b"mdhd").ok()?
+            && let Some(duration) = mp4_header_duration(&mut file, mdhd)
+        {
+            return Some(duration);
+        }
+        cursor = track.end;
+    }
+    None
+}
+
+fn mp4_header_duration(file: &mut std::fs::File, item: Mp4Box) -> Option<Duration> {
+    let mut header = [0; 32];
+    let length = usize::try_from(item.end.checked_sub(item.payload_start)?)
+        .ok()?
+        .min(header.len());
+    if length < 20 {
+        return None;
+    }
+    file.seek(SeekFrom::Start(item.payload_start)).ok()?;
+    file.read_exact(&mut header[..length]).ok()?;
+    let (timescale, ticks) = match header[0] {
+        0 => (
+            u32::from_be_bytes(header[12..16].try_into().ok()?) as u64,
+            u32::from_be_bytes(header[16..20].try_into().ok()?) as u64,
+        ),
+        1 if length >= 32 => (
+            u32::from_be_bytes(header[20..24].try_into().ok()?) as u64,
+            u64::from_be_bytes(header[24..32].try_into().ok()?),
+        ),
+        _ => return None,
+    };
+    if timescale == 0 || ticks == 0 || ticks == u32::MAX as u64 || ticks == u64::MAX {
+        return None;
+    }
+    let nanos = ticks.checked_mul(1_000_000_000)?.checked_div(timescale)?;
+    Some(Duration::from_nanos(nanos))
+}
+
+fn write_replay_metadata(buffer: &ObsReplayBuffer, path: &Path) -> Result<(), String> {
+    let file_name = path
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .ok_or_else(|| "replay file name is not valid Unicode".to_owned())?;
+    let size = std::fs::metadata(path)
+        .map_err(|error| format!("could not read the replay file size: {error}"))?
+        .len();
+    let duration = mp4_duration(path).unwrap_or_else(|| {
+        buffer.started_at.elapsed().min(Duration::from_secs(
+            buffer.max_duration_seconds.max(0) as u64
+        ))
+    });
+    let created_at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| format!("system clock is before the Unix epoch: {error}"))?
+        .as_secs();
+    let metadata = replay_metadata_value(file_name, path, created_at, duration, size);
+    std::fs::create_dir_all(&buffer.metadata_directory)
+        .map_err(|error| format!("could not create replay metadata folder: {error}"))?;
+    let metadata_path = buffer.metadata_directory.join(format!("{file_name}.json"));
+    let bytes = serde_json::to_vec_pretty(&metadata)
+        .map_err(|error| format!("could not encode replay metadata: {error}"))?;
+    std::fs::write(&metadata_path, bytes)
+        .map_err(|error| format!("could not save replay metadata: {error}"))
+}
+
+fn replay_metadata_value(
+    file_name: &str,
+    file_path: &Path,
+    created_at_unix_seconds: u64,
+    duration: Duration,
+    size: u64,
+) -> serde_json::Value {
+    let size_kb = size / 1024;
+    let size_mb = size as f64 / (1024.0 * 1024.0);
+    let display_size = if size_mb > 1000.0 {
+        format!("{:.2} GB", size_mb / 1024.0)
+    } else {
+        format!("{size_mb:.2} MB")
+    };
+    let hours = duration.as_secs() / 3600;
+    let minutes = duration.as_secs() / 60 % 60;
+    let seconds = duration.as_secs() % 60;
+    let fraction = duration.subsec_nanos() / 100;
+    serde_json::json!({
+        "Id": file_name,
+        "Type": "Buffer",
+        "Title": "Manual Replay",
+        "Game": "Desktop",
+        "Bookmarks": [],
+        "FileName": file_name,
+        "FilePath": file_path.to_string_lossy(),
+        "FileSize": display_size,
+        "FileSizeKb": size_kb,
+        "Duration": format!("{hours:02}:{minutes:02}:{seconds:02}.{fraction:07}"),
+        "CreatedAt": rfc3339_timestamp(created_at_unix_seconds),
+        "AudioTrackNames": ["Full Mix"],
+        "AudioTrackTypes": ["mix"],
+        "IsImported": false,
+        "Compressed": false
+    })
 }
 
 fn write_session_metadata(recording: &ObsRecording, duration: Duration) -> Result<(), String> {
@@ -1402,6 +2286,7 @@ fn graphics_module_name() -> &'static str {
 
 impl Drop for ObsRuntime {
     fn drop(&mut self) {
+        drop(self.replay_buffer.take());
         drop(self.recording.take());
         unsafe { (self.shutdown)() };
         #[cfg(windows)]
@@ -1563,7 +2448,7 @@ mod tests {
         assert!(
             status
                 .message()
-                .contains("manual desktop sessions are available")
+                .contains("Windows manual sessions and replay-buffer capture are available")
         );
         #[cfg(not(windows))]
         assert!(
@@ -1589,6 +2474,26 @@ mod tests {
         assert!(can_start_manual_session(&ready));
         assert!(can_start_manual_session(&saved));
         assert!(!can_start_manual_session(&active));
+    }
+
+    #[test]
+    fn replay_buffer_status_allows_saves_while_running_and_stopping() {
+        let ready = ObsRuntimeStatus::CanvasReady {
+            version: "32.2.2-segra".to_owned(),
+        };
+        let active = ObsRuntimeStatus::ReplayBuffering {
+            version: "32.2.2-segra".to_owned(),
+            directory: PathBuf::from("buffers"),
+        };
+        let saved = ObsRuntimeStatus::ReplayBufferSaved {
+            version: "32.2.2-segra".to_owned(),
+            path: PathBuf::from("buffers/replay.mp4"),
+            directory: PathBuf::from("buffers"),
+        };
+        assert!(can_start_replay_buffer(&ready));
+        assert!(!can_start_replay_buffer(&active));
+        assert!(can_save_replay_buffer(&active));
+        assert!(can_save_replay_buffer(&saved));
     }
 
     #[test]
@@ -1672,6 +2577,60 @@ mod tests {
         assert_eq!(metadata["Duration"], "00:00:01.2340000");
         assert_eq!(metadata["CreatedAt"], "1970-01-01T00:00:00Z");
         assert_eq!(metadata["AudioTrackNames"][0], "Full Mix");
+    }
+
+    #[test]
+    fn replay_metadata_keeps_segra_content_fields() {
+        let path = PathBuf::from("Replay Buffers/replay-123.mp4");
+        let metadata = replay_metadata_value(
+            "replay-123",
+            &path,
+            0,
+            Duration::from_millis(1_234),
+            1_048_576,
+        );
+        assert_eq!(metadata["Id"], "replay-123");
+        assert_eq!(metadata["Type"], "Buffer");
+        assert_eq!(metadata["FileName"], "replay-123");
+        assert_eq!(metadata["FilePath"], path.to_string_lossy().as_ref());
+        assert_eq!(metadata["Duration"], "00:00:01.2340000");
+        assert_eq!(metadata["CreatedAt"], "1970-01-01T00:00:00Z");
+        assert_eq!(metadata["AudioTrackNames"][0], "Full Mix");
+    }
+
+    #[test]
+    fn mp4_reader_uses_movie_header_duration() {
+        fn make_box(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+            let size = u32::try_from(payload.len() + 8).expect("test MP4 box size fits u32");
+            [size.to_be_bytes().as_slice(), kind.as_slice(), payload].concat()
+        }
+
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("sample.mp4");
+        let mut movie_header = vec![0; 20];
+        movie_header[12..16].copy_from_slice(&1000_u32.to_be_bytes());
+        movie_header[16..20].copy_from_slice(&12_345_u32.to_be_bytes());
+        let movie = make_box(b"moov", &make_box(b"mvhd", &movie_header));
+        std::fs::write(&path, movie).expect("write test MP4");
+        assert_eq!(mp4_duration(&path), Some(Duration::from_millis(12_345)));
+    }
+
+    #[test]
+    fn mp4_reader_uses_version_one_movie_header_duration() {
+        fn make_box(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+            let size = u32::try_from(payload.len() + 8).expect("test MP4 box size fits u32");
+            [size.to_be_bytes().as_slice(), kind.as_slice(), payload].concat()
+        }
+
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("sample-v1.mp4");
+        let mut movie_header = vec![0; 32];
+        movie_header[0] = 1;
+        movie_header[20..24].copy_from_slice(&90_000_u32.to_be_bytes());
+        movie_header[24..32].copy_from_slice(&135_000_u64.to_be_bytes());
+        let movie = make_box(b"moov", &make_box(b"mvhd", &movie_header));
+        std::fs::write(&path, movie).expect("write test MP4");
+        assert_eq!(mp4_duration(&path), Some(Duration::from_millis(1_500)));
     }
 
     #[test]

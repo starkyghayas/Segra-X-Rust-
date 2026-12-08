@@ -136,13 +136,22 @@ The native Settings page now exposes the existing global `recordingMode`, `repla
 - Full `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed hotkey broker smoke, native formatting/Clippy, and 27 app tests.
 - The native recording-preferences checkpoint was pushed as `6c4695c` and passed GitHub Actions run `48046840552` on Windows and Linux. Both desktop artifacts uploaded.
 
-## Thirteenth checkpoint — manual Windows session capture (in progress)
+## Thirteenth checkpoint — manual Windows session capture
 
 The native replay page now has a Windows-only start/stop path for a manual desktop session. It queries the primary display device and resolution, configures OBS video from Segra's existing resolution/frame-rate/rate-control/bitrate settings, creates a `monitor_capture` scene, adds a default WASAPI desktop-audio source when OBS can create it, starts x264/AAC through the `ffmpeg_muxer` MP4 output, and writes metadata under `cacheFolder/metadata/Full Sessions` using the existing Segra field names. The native library reloads after the session is finalized. OBS remains on its worker thread for the entire lifecycle.
 
 The controls obey part of `recordingMode`: `Session` starts a manual session; `Hybrid` starts its session half and explicitly reports that replay-buffer output is still pending; `Buffer` does not start a session. Existing duration/size/always-on/clear-after-save preferences still do not drive a replay output. The first native recorder uses x264 rather than the saved hardware codec, captures only the primary display and default desktop audio, and supports Windows only. Game/window capture, selected input/output devices and per-device volume/routing, replay buffer saving, HDR, separate tracks, storage thresholds/cleanup, thumbnails, and update integrations remain open.
 
 - `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed broker smoke, formatting/Clippy, and 31 native app tests, including recording resolution rules, RFC3339 timestamps, Segra session metadata, and restart-after-save behavior.
-- `cargo check` and Clippy with warnings denied passed for the Windows MSVC target on the current tree.
-- The full gate and Windows compile checks are green. The runtime symbol smoke, push, and CI for this capture checkpoint remain pending.
+- `cargo check` and Clippy with warnings denied passed for the Windows MSVC target. Commit `f3ecadf` passed GitHub Actions run `48051823222` on Windows and Linux; the OBS startup smoke passed and both desktop artifacts uploaded.
 - Recording start/stop has not been exercised on a real Windows display or audio device in this environment. A passing package build will not establish capture behavior.
+
+## Fourteenth checkpoint — manual Windows replay buffer (in progress)
+
+Buffer mode now creates OBS's pinned `replay_buffer` output with the configured duration and size, the same primary-display/default-audio scene, x264/AAC encoders, MP4 output, and the existing replay folder/filename format. The native UI exposes start, save, and stop actions. Save waits for OBS's `saved` signal, reads its `get_last_replay` path, records Segra-compatible Buffer metadata, and restarts the buffer when `clearReplayBufferAfterSave` is enabled. MP4 movie/media headers supply the duration, with elapsed-buffer time as a fallback when headers omit it.
+
+- Linux and Windows MSVC app checks and Clippy with warnings denied pass on the current tree.
+- `DOTNET_ROOT=/home/agent/.dotnet bash rust/gate.sh` passed all six Rust Anything gates, the Rust-backed broker smoke, app formatting/Clippy, and all 35 native app tests, including replay status, MP4 duration, and Segra Buffer metadata cases.
+- Windows MSVC target check and Clippy with warnings denied passed. The runtime symbol smoke, push, and this buffer checkpoint's Windows/Linux Actions run remain pending.
+- The OBS startup smoke validates symbol presence and startup only. Replay start/save behavior has not been exercised on a Windows display/audio device.
+- Always-on startup, simultaneous Hybrid session+buffer output, F10/global hotkey dispatch, Linux capture, device selection, game/window capture, hardware encoders, HDR, multi-track audio, thumbnails, and replay thumbnails remain open.
