@@ -66,9 +66,9 @@ The user approved `HotkeyBroker/Segra.Hotkeys/HotkeyPoller.cs`. Since Rust Anyth
 - Rust gate: 5 tests, 7 assertions; formatting, Clippy, tests, build, size, API, and behavior pass. Held-out cases are skipped for C# JSON-dispatcher bridges.
 - The broker's Windows-target .NET build passed with 0 warnings and errors (`PublishAot=false`).
 - `rust/gate.sh` passed all five Rust Anything crates. `rust-anything map ... --check` passed for both the C# root and TypeScript frontend.
-- The first GitHub Actions run (`48005138231`) failed because frontend unit configs contained workspace-specific absolute roots. The Models root was made relative before run `48007686407`, which then exposed the same issue in NumberUtils. Both configs now use relative roots; the Windows workflow job also compiles the broker. The next push will rerun the corrected workflow.
+- GitHub Actions run `48008107429` passed on commit `771b7f9`: both frontend unit roots are checkout-relative, all five Rust Anything gates passed, and the Windows job built the broker and passed the Authenticode tests. The earlier failures were from the two workspace-specific absolute roots.
 
-The public repository `https://github.com/starkyghayas/Segra-X-Rust-` contains snapshot commit `2095073` on `main`, including `.github/workflows/rust-build.yml`. It runs unit gates on Ubuntu and Windows-target checks. The native app and UI/media build stages remain pending until those components are implemented.
+The public repository `https://github.com/starkyghayas/Segra-X-Rust-` contains commit `771b7f9` on `main`, including the HotkeyPoller state checkpoint and `.github/workflows/rust-build.yml`. The workflow runs Rust unit gates on Ubuntu and Windows-target checks. The native app and UI/media build stages remain pending until those components are implemented.
 
 ## Next step
 
