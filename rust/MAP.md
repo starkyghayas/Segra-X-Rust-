@@ -133,16 +133,22 @@ The user selected eframe/egui and directed us to complete the native port. `rust
 | Check | Result |
 | --- | --- |
 | Linux build | `cargo build --release` passed; native binary built at `rust/app/target/release/segra-native` |
-| App tests | 7 passed, including power-event mapping, egui_kittest navigation, and settings interaction |
+| App tests | 8 passed, including power-event mapping, egui_kittest navigation, settings interaction, and legacy path normalization |
 | Local lint | `cargo fmt --check` and Clippy with warnings denied passed for Linux and `x86_64-pc-windows-msvc` |
 | Windows target | `cargo check --target x86_64-pc-windows-msvc` passed on this host, including the native power callback binding |
-| Full local gate | `rust/gate.sh` passed all five Rust Anything gates, the broker FFI smoke, and native app checks |
-| Previous GitHub build | run `48017323976` passed and uploaded Linux x64 and Windows x64 native app artifacts |
+| Full local gate | `rust/gate.sh` passed all six Rust Anything gates, the broker FFI smoke, and native app checks |
+| Previous GitHub builds | runs `48017323976` and `48019351769` passed and uploaded Linux x64 and Windows x64 native app artifacts |
 | Windows UI/media runtime | still pending; target check does not launch a window or test capture/playback |
 
 The native app gate is `cargo fmt`, Clippy with warnings denied, Cargo tests, and egui_kittest navigation/settings interaction tests. GitHub Actions now builds release Linux and Windows x64 app binaries and uploads each as a workflow artifact; the Windows job also retains the broker DLL smoke. Do not call this feature-complete or switch the installer until the capture, media, platform, packaging, and Windows integration gates are ported.
 
 Rust Anything's analyzer reports no public exports for the C# callback-only `Backend/Windows/Power/` unit, so the bridge command cannot scaffold it. Its native equivalent is implemented directly in `rust/app/src/platform/power.rs` and covered by event-mapping tests plus an MSVC target check. It remains partial until a Windows runtime receives suspend and automatic-resume notifications and the Rust OBS service applies the corresponding pause/resume behavior.
+
+## Seventh unit checkpoint — path normalization
+
+`rust/path-utils-rs` ports the `Normalize` and `NormalizeOrNull` helpers. Rust Anything recorded 422 cases from the canonical C# file and reports 422/422 exact; the crate gate passed all checks. The C# overloads of `Combine` remain outside this bridge because Rust Anything cannot distinguish overloaded names. The native settings loader now uses the Rust helper to normalize `contentFolder` and `cacheFolder`, and a UI/app test covers legacy Windows separators. `rust/gate.sh` runs this as its sixth unit gate.
+
+The C# app project's conditional Windows services exceed Rust Anything's generated driver, so the crate uses a minimal recording project under `rust/path-utils-rs/original/` and a symlink to the canonical C# source. This keeps the recorded fingerprint tied to the real source while isolating unit compilation. The analyzer aggregates this helper into `Backend/Shared/`, so `rust/PORT_MAP.md` does not yet list the separate file crate; the whole `Backend/Shared/` unit remains open.
 
 ## Unit inventory
 

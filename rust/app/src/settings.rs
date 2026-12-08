@@ -167,7 +167,17 @@ fn read_object(path: &Path) -> io::Result<Option<Map<String, Value>>> {
     };
     let value: Value = json5::from_str(&source).map_err(io::Error::other)?;
     match value {
-        Value::Object(values) => Ok(Some(values)),
+        Value::Object(mut values) => {
+            // The C# Settings model normalizes these paths when JSON is loaded. Keep that
+            // behavior so saving an unrelated preference does not preserve legacy slashes.
+            for key in ["contentFolder", "cacheFolder"] {
+                if let Some(Value::String(path)) = values.get_mut(key) {
+                    *path =
+                        path_utils_rs::port::normalize(path.clone()).map_err(io::Error::other)?;
+                }
+            }
+            Ok(Some(values))
+        }
         _ => Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "settings root must be an object",
@@ -236,6 +246,27 @@ mod tests {
         assert_eq!(
             fs::read_to_string(path).expect("read original"),
             "this is not json"
+        );
+    }
+
+    #[test]
+    fn legacy_windows_settings_paths_are_normalized_on_load() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("settings.json");
+        fs::write(
+            &path,
+            r#"{ contentFolder: 'C:\\Recordings\\Segra', cacheFolder: 'D:\\Segra' }"#,
+        )
+        .expect("write settings fixture");
+
+        let settings = SettingsDocument::load_from_path(&path);
+        assert_eq!(
+            settings.values.get("contentFolder"),
+            Some(&Value::String("C:/Recordings/Segra".to_owned()))
+        );
+        assert_eq!(
+            settings.values.get("cacheFolder"),
+            Some(&Value::String("D:/Segra".to_owned()))
         );
     }
 }

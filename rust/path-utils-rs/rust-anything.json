@@ -1,0 +1,62 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "original",
+  "unit": "Backend/Shared/PathUtils.cs",
+  "language": "csharp",
+  "kind": "ffi",
+  "crate_name": "path-utils-rs",
+  "exports": [
+    {
+      "name": "Normalize",
+      "file": "Backend/Shared/PathUtils.cs",
+      "line": 8,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "string",
+      "prototype": "Segra.Backend.Shared.PathUtils.Normalize(string path)"
+    },
+    {
+      "name": "NormalizeOrNull",
+      "file": "Backend/Shared/PathUtils.cs",
+      "line": 13,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "string?"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "string?",
+      "prototype": "Segra.Backend.Shared.PathUtils.NormalizeOrNull(string? path)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "Combine",
+      "file": "Backend/Shared/PathUtils.cs",
+      "line": 18,
+      "reason": "overloaded: one name, several signatures"
+    }
+  ],
+  "end_state": "scaffold"
+}

@@ -38,6 +38,16 @@ for config in "${port_configs[@]}"; do
   rust-anything gate "$(dirname "$config")"
 done
 
+# Unit gates leave separate Rust target trees behind. Free those caches before linking the
+# native app's test binary; smaller developer containers can otherwise exhaust disk space.
+rust-anything clean
+for config in "${port_configs[@]}"; do
+  unit_dir="$(dirname "$config")"
+  if [[ -d "$unit_dir/target" ]]; then
+    rm -rf "$unit_dir/target"
+  fi
+done
+
 hotkey_smoke_project="$repo_root/rust/hotkey-poller-rs/reference/HotkeyPollerSmoke.csproj"
 if [[ -f "$hotkey_smoke_project" ]]; then
   dotnet run --project "$hotkey_smoke_project" --configuration Release
