@@ -1,0 +1,27 @@
+{
+  "unit": "src/Models/",
+  "files": 2,
+  "fingerprint": "670b3754a11020e4",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 1400,
+  "cases_hash": "2ebd349413a0c121",
+  "coverage": {
+    "lines": 58,
+    "reached": 58,
+    "files": [
+      {
+        "file": "src/Models/WebSocketMessages.ts",
+        "lines": 58,
+        "reached": 58,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 1400,
+  "dropped": 0,
+  "inapplicable": 0
+}

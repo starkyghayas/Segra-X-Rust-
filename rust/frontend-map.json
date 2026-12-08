@@ -1,0 +1,198 @@
+{
+  "schema": "rust-anything/map@1",
+  "root": "/workspace/Segra/Frontend",
+  "ports": [
+    {
+      "unit": "src/Models/",
+      "crate": "/workspace/Segra/rust/models-rs",
+      "language": "ts",
+      "language_name": "TypeScript/JavaScript",
+      "kind": "napi",
+      "port": "10124dbd0daaae14",
+      "enabled": false,
+      "in_rust": [
+        "isUpdateProgressMessage",
+        "isReleaseNotesMessage",
+        "isShowReleaseNotesMessage",
+        "isShowModalMessage",
+        "isSelectedGameExecutableMessage",
+        "isStorageWarningMessage",
+        "isRecoveryPromptMessage"
+      ],
+      "kept_in_original": [
+        "includeInHighlight",
+        "menuItemHasContent"
+      ],
+      "cases": 1400,
+      "recorded": true,
+      "last_diff": [
+        1400,
+        1400
+      ],
+      "last_diff_at": {
+        "at": "2026-12-08T06:22:20Z",
+        "port": "10124dbd0daaae14"
+      },
+      "last_gate": {
+        "passed": true,
+        "failed": [],
+        "behavior": {
+          "matched": 1400,
+          "total": 1400
+        },
+        "at": "2026-12-08T06:22:19Z",
+        "port": "10124dbd0daaae14"
+      }
+    },
+    {
+      "unit": "src/Utils/NumberUtils.ts",
+      "crate": "/workspace/Segra/rust/number-utils-rs",
+      "language": "ts",
+      "language_name": "TypeScript/JavaScript",
+      "kind": "napi",
+      "port": "7031b91e2bf1a793",
+      "enabled": false,
+      "in_rust": [
+        "clampInt"
+      ],
+      "kept_in_original": [],
+      "cases": 243,
+      "recorded": true,
+      "last_diff": [
+        243,
+        243
+      ],
+      "last_diff_at": {
+        "at": "2026-12-08T06:22:21Z",
+        "port": "7031b91e2bf1a793"
+      },
+      "last_gate": {
+        "passed": true,
+        "failed": [],
+        "behavior": {
+          "matched": 243,
+          "total": 243
+        },
+        "at": "2026-12-08T06:22:20Z",
+        "port": "7031b91e2bf1a793"
+      }
+    }
+  ],
+  "not_ported": [
+    {
+      "unit": "public/",
+      "loc": 29,
+      "readiness": 97,
+      "exports": 0,
+      "status": "ready",
+      "reasons": []
+    },
+    {
+      "unit": "src/Components/icons/",
+      "loc": 49,
+      "readiness": 96,
+      "exports": 3,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/lib/",
+      "loc": 58,
+      "readiness": 86,
+      "exports": 0,
+      "status": "ready",
+      "reasons": []
+    },
+    {
+      "unit": "src/App.tsx",
+      "loc": 159,
+      "readiness": 77,
+      "exports": 0,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Services/",
+      "loc": 120,
+      "readiness": 75,
+      "exports": 3,
+      "status": "caution",
+      "reasons": []
+    },
+    {
+      "unit": "src/menu.tsx",
+      "loc": 286,
+      "readiness": 72,
+      "exports": 0,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/main.tsx",
+      "loc": 52,
+      "readiness": 76,
+      "exports": 0,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Context/",
+      "loc": 1287,
+      "readiness": 18,
+      "exports": 35,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Hooks/",
+      "loc": 1520,
+      "readiness": 0,
+      "exports": 10,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Pages/",
+      "loc": 2962,
+      "readiness": 0,
+      "exports": 0,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Components/",
+      "loc": 6425,
+      "readiness": 0,
+      "exports": 4,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    },
+    {
+      "unit": "src/Components/Settings/",
+      "loc": 5517,
+      "readiness": 0,
+      "exports": 4,
+      "status": "keep",
+      "reasons": [
+        "UI code: keep in the original language."
+      ]
+    }
+  ],
+  "glue": []
+}

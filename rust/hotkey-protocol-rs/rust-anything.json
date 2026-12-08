@@ -1,0 +1,65 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+  "language": "csharp",
+  "kind": "ffi",
+  "crate_name": "hotkey-protocol-rs",
+  "exports": [
+    {
+      "name": "PipeNameForSession",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 42,
+      "params": [
+        {
+          "name": "sessionId",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "string",
+      "prototype": "Segra.Hotkeys.HotkeyProtocol.PipeNameForSession(int sessionId)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "WriteBindings",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 44,
+      "reason": "uses the type `BinaryWriter`"
+    },
+    {
+      "name": "ReadBindings",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 59,
+      "reason": "uses the type `BinaryReader`"
+    },
+    {
+      "name": "WriteMessage",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 77,
+      "reason": "uses the type `BinaryWriter`"
+    },
+    {
+      "name": "ReadMessage",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 83,
+      "reason": "uses the type `BinaryReader`"
+    },
+    {
+      "name": "WriteFired",
+      "file": "HotkeyBroker/Segra.Hotkeys/HotkeyProtocol.cs",
+      "line": 85,
+      "reason": "uses the type `BinaryWriter`"
+    }
+  ],
+  "end_state": "scaffold"
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "HotkeyBroker/Segra.Hotkeys/Authenticode.cs",
+  "language": "csharp",
+  "kind": "ffi",
+  "crate_name": "authenticode-rs",
+  "exports": [
+    {
+      "name": "IsSignedLike",
+      "file": "HotkeyBroker/Segra.Hotkeys/Authenticode.cs",
+      "line": 25,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        },
+        {
+          "name": "referencePath",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "bool",
+      "prototype": "Segra.Hotkeys.Authenticode.IsSignedLike(string path, string referencePath)"
+    },
+    {
+      "name": "GetSignerThumbprint",
+      "file": "HotkeyBroker/Segra.Hotkeys/Authenticode.cs",
+      "line": 32,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "string?",
+      "prototype": "Segra.Hotkeys.Authenticode.GetSignerThumbprint(string path)"
+    },
+    {
+      "name": "HasValidSignature",
+      "file": "HotkeyBroker/Segra.Hotkeys/Authenticode.cs",
+      "line": 48,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "bool",
+      "prototype": "Segra.Hotkeys.Authenticode.HasValidSignature(string path)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "scaffold"
+}

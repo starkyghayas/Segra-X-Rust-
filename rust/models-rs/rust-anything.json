@@ -1,0 +1,153 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/workspace/Segra/Frontend",
+  "unit": "src/Models/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "models-rs",
+  "exports": [
+    {
+      "name": "isUpdateProgressMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 44,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isReleaseNotesMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 48,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isShowReleaseNotesMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 52,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isShowModalMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 56,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isSelectedGameExecutableMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 60,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isStorageWarningMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 64,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isRecoveryPromptMessage",
+      "file": "src/Models/WebSocketMessages.ts",
+      "line": 68,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "WebSocketMessage<any>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "includeInHighlight",
+      "file": "src/Models/types.ts",
+      "line": 123,
+      "reason": "uses `BookmarkType`, a type the bridge cannot see through: a class or library type crosses as a plain JSON object"
+    },
+    {
+      "name": "menuItemHasContent",
+      "file": "src/Models/types.ts",
+      "line": 333,
+      "reason": "uses `Content`, which mentions `BookmarkType`, a class or library type"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

@@ -1,0 +1,1400 @@
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"line1\nline2","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"trailing.","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ab","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ünïcödétrailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparatedline1\nline2","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  Hello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbul","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparated{name} has {count} items","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..bstraße","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hellostraße","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello world","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ab","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mixabc","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキスト","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"straße","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキスト","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.ts","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"{name} has {count} items","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ab","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"./x/**/*.json","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"straße","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[true],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀cab","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abc","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c😀","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abHello World","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbulab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:c  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leadingline1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path😀","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"Hello World","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbul","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"line1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"Hello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"Hello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello world","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿bom","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c  padded  ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é😀","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  HELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ünïcödé","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbul","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:ctrailing.","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.cns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ünïcödé","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"😀","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparated.leading","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"Hello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿bom","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"😀ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.ts","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"İstanbul","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿boma..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLOa..b","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO.leading","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLOHello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparateda","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.cΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":emoji 👍🏽 mix","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"😀","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿bomemoji 👍🏽 mix","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"{name} has {count} items","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLOline1\nline2","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"﻿bom","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLOhello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.ts","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading:","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"aa😀b😀c","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abHELLO","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[0],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"é","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"./x/**/*.json","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mix","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"line1\nline2line1\nline2","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"./x/**/*.json","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":".leading","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO./x/**/*.json","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"😀日本語のテキスト","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"line1\nline2","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"trailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"Hello WorldHello World","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"src/a/b.tsline1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ns:key.path:","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキストHello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"line1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:c","parameters":null}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"HELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":straße","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"emoji 👍🏽 mixHELLO","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abHello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"key_name-1","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"😀","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a😀b😀c","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"日本語のテキスト:","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abc","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparated","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"aba","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":":ΣΊΣΥΦΟΣ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"abc","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"ahello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"  padded  :","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isUpdateProgressMessage","args":[{"method":"tab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straßeHELLO","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":".leading","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"HELLO","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"İstanbul","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c日本語のテキスト","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello Worldİstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:cab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abcstraße","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[true],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀a:b:c","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀cab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello World","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straße","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  hello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":".leading  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello world","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":".leading","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀ca.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"HELLOkey_name-1","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2:","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"é","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[0],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abc","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"trailing..leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"é","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abc","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straßeİstanbul","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abc","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ.leading","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"trailing.","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"trailing.","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello world","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straße","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bomHELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straße","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"İstanbul","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"İstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"aa😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀İstanbul","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  ﻿bom","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"trailing.ünïcödé","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abc","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ab","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":key_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1HELLO","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"trailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hellotrailing.","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀c:","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ab","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello World","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"straße","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀cünïcödé","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀cstraße","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  İstanbul","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":".leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.jsoné","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json😀","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2é","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.ctab\tseparated","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"helloa:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.cabc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded    padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"日本語のテキストemoji 👍🏽 mix","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2:","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello Worlda.b.c","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"line1\nline2:","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"  padded  hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"é","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"src/a/b.tssrc/a/b.ts","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"HELLO","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello world","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":".leading","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"HELLO","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.c","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"Hello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"😀","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":":","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a😀b😀csrc/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a:b:c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"aba..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bomabc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"ns:key.patha","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"a.b.chello","parameters":true}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom﻿bom","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"hello","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abhello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"abcline1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mixstraße","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"key_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":":","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a..b.leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello world","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[0],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"é","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"﻿bom","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leadingab","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ab","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"aba.b.c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ab","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  a","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  :","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"Hello World","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} itemsa😀b😀c","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"﻿bom","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a..b","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"é","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a.b.c","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"key_name-1","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a.b.ckey_name-1","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":":","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abc","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straßehello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"İstanbulΣΊΣΥΦΟΣ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abé","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"aba..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} itemsHello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"😀","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"İstanbul","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a..b","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"key_name-1","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abca","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a..b","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mix","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leadingkey_name-1","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a:b:c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abc","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leadingtrailing.","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ:","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abc","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"Hello World","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello worldé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"éline1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"﻿bom","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ.leading","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"😀","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"éΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"﻿bom","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"emoji 👍🏽 mixa..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a:b:c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a.b.c.leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"key_name-1","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.json","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leadingHello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":":","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"😀","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"trailing.hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"src/a/b.ts./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"Hello World日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"日本語のテキスト","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} itemsHello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a:b:c","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"HELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  a..b","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"line1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":".leading","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparated","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"helloHELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"{name} has {count} itemsHello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abca:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[true],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abc","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hello world","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"Hello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"hellotab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"./x/**/*.jsona:b:c","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"  padded  ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"tab\tseparateda.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"ns:key.path","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"key_name-1","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"é","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"a😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"Hello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"İstanbula😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowReleaseNotesMessage","args":[{"method":"straße","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"  padded  a","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"./x/**/*.json","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ab","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"abc","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"emoji 👍🏽 mix{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.pathtab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a:b:cabc","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[true],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[0],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a..b","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isShowModalMessage","args":[{"method":"line1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"HELLO","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a..b","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"aba😀b😀c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"line1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"emoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"aHELLO","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello world","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"tab\tseparated","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"😀","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"emoji 👍🏽 mix","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀cns:key.path","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello world","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"HELLO","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":é","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"Hello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀cab","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"Hello World","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"straße","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":".leading","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"straße","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"emoji 👍🏽 mix","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"é","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"key_name-1.leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ab","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a:b:c","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello worldHELLO","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"é","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"tab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"key_name-1","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.cHello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello worlda","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":".leading","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"日本語のテキストİstanbul","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödéΣΊΣΥΦΟΣ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"😀","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"Hello World","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.ca","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"abstraße","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":Hello World","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"straße","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"HELLO","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"./x/**/*.json","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"😀","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a:b:c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"straße","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"HELLOns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"atrailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbulabc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.pathkey_name-1","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello world","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"é","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.cHello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"line1\nline2","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.c😀","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"Hello Worldé","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"key_name-1:","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ns:key.path","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"  padded  ","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"😀ΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"./x/**/*.json","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"Hello World","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"éa..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"src/a/b.ts","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"tab\tseparated","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":":","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"abc","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"trailing.","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"é","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"éns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a.b.cemoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"İstanbul","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ab","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"a😀b😀ca","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"line1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} itemsİstanbul","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"tab\tseparatedkey_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":0}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"﻿bom","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":".leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"key_name-1","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"abc","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"  padded  ","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödé","parameters":{}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"hello worldtrailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"{name} has {count} items./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"ünïcödéΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"line1\nline2","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"emoji 👍🏽 mix","parameters":null}],"ok":false,"post":true}
+{"fn":"isShowModalMessage","args":[{"method":"straße","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödé","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödéünïcödé","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a.b.c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbul","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"./x/**/*.json","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"HELLO","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} itemssrc/a/b.ts","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:csrc/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"é","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbultrailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.patha😀b😀c","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leading","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[0],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀a","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abc","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"HELLOhello","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"emoji 👍🏽 mix","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1😀","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} items","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":":","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[true],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} items","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ab","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"é","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leadinga:b:c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leading","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a😀b😀ctab\tseparated","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparated","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.path","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"é","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.pathabc","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.path","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straße","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a😀b😀c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"  padded  é","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"日本語のテキスト","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1abc","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":":","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ab日本語のテキスト","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿boma.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparatedns:key.path","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abc","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leading","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"HELLO","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödé","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbul","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"emoji 👍🏽 mix","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} items","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.tsabc","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparated","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straßekey_name-1","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ababc","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straße","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödésrc/a/b.ts","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbul日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:c","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} itemsΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ans:key.path","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straße","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀emoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a.b.c","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leading","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world日本語のテキスト","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"aa","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"Hello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"HELLO","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straße","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"日本語のテキストhello world","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ababc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.tab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödéns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:cstraße","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbulünïcödé","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"Hello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.pathé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀ΣΊΣΥΦΟΣ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparateda","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ns:key.path","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparateda..b","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"Hello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2a:b:c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"aabc","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"straße","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.日本語のテキスト","parameters":0}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a.b.cHello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ΣΊΣΥΦΟΣkey_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"İstanbul","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"日本語のテキストa:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:c","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"emoji 👍🏽 mix","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abcns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparatedHELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparated","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"😀abc","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abc","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"key_name-1","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"HELLO","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abc","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"tab\tseparated","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a😀b😀c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":".leadingline1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"atab\tseparated","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"hello world","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ünïcödé","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a.b.ckey_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"éns:key.path","parameters":null}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"a:b:ctrailing.","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"line1\nline2","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bomünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"trailing.a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isSelectedGameExecutableMessage","args":[{"method":"﻿bom","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[true],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"trailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"straße","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ab","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.json","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello Worlda:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abc","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isStorageWarningMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a..bline1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"trailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"line1\nline2","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀cé","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abhello","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"é","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.tsünïcödé","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキストline1\nline2","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"HELLO","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abc","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"trailing.","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀c{name} has {count} items","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1ab","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"éa😀b😀c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"line1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"line1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキストtab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[0],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"HELLO","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  abc","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"éns:key.path","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mixtrailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bom","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"line1\nline2","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀cns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödé{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a:b:c","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキスト","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"é","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキスト","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bomstraße","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abab","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"İstanbul","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"trailing.","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀trailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.json:","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"Hello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödé","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキストünïcödé","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.tssrc/a/b.ts","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"HELLO","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.json","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mix","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mixa:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"İstanbul","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.pathhello world","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"HELLO","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"trailing.","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödé","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abca","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mixab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a..b","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bom","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"İstanbul","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abc","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bom","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキスト","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödéé","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"HELLOa.b.c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":a","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"  padded  ","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hellotab\tseparated","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"İstanbul","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"./x/**/*.jsona.b.c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bom","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"emoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abc","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a😀b😀c","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"abtab\tseparated","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello worldsrc/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1a..b","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"é","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"hello world","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a.b.ckey_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a..b","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"aabc","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ünïcödé","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"aa..b","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"tab\tseparated","parameters":{}}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ab","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"﻿bom","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"{name} has {count} items日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.path","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":".leading","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"straße","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"😀","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"ns:key.pathemoji 👍🏽 mix","parameters":0}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":":﻿bom","parameters":true}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":".leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isStorageWarningMessage","args":[{"method":"a:b:ca..b","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ΣΊΣΥΦΟΣabc","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"tab\tseparatedHello World","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ünïcödé","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"line1\nline2","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ns:key.path","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  ","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"İstanbul","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mixabc","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[true],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"😀","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  ","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"İstanbul","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLOtrailing.","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.json","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[null],"error":"Cannot read properties of null (reading 'method')","error_type":"TypeError","post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"tab\tseparated","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"😀","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.jsona😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ns:key.pathhello world","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abc","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.ctab\tseparated","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abc","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  日本語のテキスト","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLO","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"src/a/b.tsline1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bomns:key.path","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀c","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello WorldHello World","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[[]],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello:","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.json","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab﻿bom","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é😀","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.json","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello world","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"line1\nline2","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"tab\tseparated","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[0],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello world","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  ","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"src/a/b.ts","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"straße","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello worlda..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mix","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ΣΊΣΥΦΟΣ","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.json","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mixabc","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  a:b:c","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ünïcödé","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  :","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a..b","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLO","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"éa:b:c","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abtrailing.","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello World","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"line1\nline2","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.c","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello world","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":["x"],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:cemoji 👍🏽 mix","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abc","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":":","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"src/a/b.ts","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀c","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abc","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a..b","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"straße","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀cstraße","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"src/a/b.ts","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀cline1\nline2","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLO","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"straße","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキストa","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.c","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leadingtab\tseparated","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1tab\tseparated","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello world","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀cİstanbul","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello world","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"line1\nline2  padded  ","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ünïcödé","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a😀b😀c","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bomkey_name-1","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mixa:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"line1\nline2","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a..b","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"İstanbulns:key.path","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.c","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mix.leading","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mixabc","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom:","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"emoji 👍🏽 mix","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.json","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"Hello Worldhello","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLO","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  ","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"日本語のテキスト","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"😀","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"","parameters":0}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":":😀","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a.b.c","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"HELLO","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"﻿bom","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"ab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":".leading","parameters":{"a":{"b":"c"}}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a..b","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.straße","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"İstanbul","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"{name} has {count} items","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"./x/**/*.jsona😀b😀c","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"hello worldemoji 👍🏽 mix","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"abc","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"src/a/b.ts","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"aba😀b😀c","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"é","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":true}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a..b﻿bom","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"a:b:c","parameters":null}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"straße","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"tab\tseparated","parameters":[]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"  padded  ","parameters":"x"}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"key_name-1","parameters":{}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"trailing.","parameters":{"a":"b"}}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":":ab","parameters":["a",1]}],"ok":false,"post":true}
+{"fn":"isRecoveryPromptMessage","args":[{"method":"éΣΊΣΥΦΟΣ","parameters":{}}],"ok":false,"post":true}
