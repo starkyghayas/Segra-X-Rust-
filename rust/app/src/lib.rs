@@ -1,4 +1,5 @@
 mod media_library;
+pub mod models;
 mod obs_runtime;
 mod platform;
 mod playback;
