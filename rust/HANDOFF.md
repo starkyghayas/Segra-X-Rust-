@@ -155,3 +155,11 @@ Buffer mode now creates OBS's pinned `replay_buffer` output with the configured 
 - Windows MSVC target check and Clippy with warnings denied passed. The runtime symbol smoke, push, and this buffer checkpoint's Windows/Linux Actions run remain pending.
 - The OBS startup smoke validates symbol presence and startup only. Replay start/save behavior has not been exercised on a Windows display/audio device.
 - Always-on startup, simultaneous Hybrid session+buffer output, F10/global hotkey dispatch, Linux capture, device selection, game/window capture, hardware encoders, HDR, multi-track audio, thumbnails, and replay thumbnails remain open.
+
+## Fifth checkpoint — 2026-12-30
+
+Cloud-only session: every change below was committed through the GitHub API and verified by GitHub Actions; nothing was built on the local machine.
+
+- Fixed the red Windows run from `8cd98a19`: `calldata_create`/`calldata_destroy` are `static inline` in `libobs/callback/calldata.h` and are not exported by `obs.dll`, so `GetProcAddress` failed inside `ObsApi::load` and the OBS runtime smoke exited 1. `rust/app/src/obs_runtime.rs` now mirrors the `calldata_t` layout and allocates/frees it inline (`calloc`/`free`, matching OBS `bzalloc`/`bfree`), resolving only the exported `calldata_get_string`. Commit `6009a369`; run 52718787213 green.
+- Ported the `Backend/Core/Models` data contracts to `rust/app/src/models.rs` (new `segra_native::models` module, `serde` derive added to `rust/app/Cargo.toml`): `TimeSpan` (.NET constant-format serde), `Codec`, `Webcam`, `ObsVersion`, `Display`, `WindowState`, `HotkeyBrokerStatus`, `Hotkey`/`HotkeyAction`, `Bookmark`/`BookmarkType`/`BookmarkSubtype` (+ `include_in_highlight`), `GameMatch`/`MatchResult` (+ `shifted`), `Segment`. JSON names follow the C# contracts (camelCase where `JsonPropertyName` is explicit, PascalCase otherwise; enums as strings). Ten unit tests cover format, serde round-trips, defaults, and `shifted`. Commits `c18d8910` + `cb3096d6` (rustfmt); run 52720000276 green on Linux and Windows.
+- Still open: bookmark random-id default, the rest of `Core/Models` (`Settings.cs`, `AppState.cs`), and the remaining migration order in MAP.md.
