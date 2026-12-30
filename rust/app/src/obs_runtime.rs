@@ -62,10 +62,41 @@ type ObsSignalCallback = unsafe extern "C" fn(*mut c_void, *mut c_void);
 type SignalHandlerConnectRef =
     unsafe extern "C" fn(*mut c_void, *const c_char, ObsSignalCallback, *mut c_void);
 type SignalHandlerDisconnect = SignalHandlerConnectRef;
-type ObsCalldataCreate = unsafe extern "C" fn() -> *mut c_void;
-type ObsCalldataDestroy = unsafe extern "C" fn(*mut c_void);
 type ObsCalldataGetString =
     unsafe extern "C" fn(*const c_void, *const c_char, *mut *const c_char) -> bool;
+
+/// `calldata_t` as laid out in `libobs/callback/calldata.h`. OBS creates it with a
+/// static-inline helper (`bzalloc`), so `calldata_create`/`calldata_destroy` are not
+/// exported from `obs.dll`; the same zeroed allocation is reproduced here.
+#[repr(C)]
+struct ObsCalldata {
+    stack: *mut u8,
+    size: usize,
+    capacity: usize,
+    fixed: bool,
+}
+
+unsafe extern "C" {
+    fn calloc(count: usize, size: usize) -> *mut c_void;
+    fn free(ptr: *mut c_void);
+}
+
+unsafe fn calldata_create() -> *mut c_void {
+    unsafe { calloc(1, std::mem::size_of::<ObsCalldata>()) }
+}
+
+unsafe fn calldata_destroy(calldata: *mut c_void) {
+    if calldata.is_null() {
+        return;
+    }
+    let calldata = calldata.cast::<ObsCalldata>();
+    unsafe {
+        if !(*calldata).fixed && !(*calldata).stack.is_null() {
+            free((*calldata).stack.cast::<c_void>());
+        }
+        free(calldata.cast::<c_void>());
+    }
+}
 
 #[derive(Clone, Copy)]
 struct ObsApi {
@@ -102,8 +133,6 @@ struct ObsApi {
     proc_handler_call: ObsProcHandlerCall,
     signal_handler_connect_ref: SignalHandlerConnectRef,
     signal_handler_disconnect: SignalHandlerDisconnect,
-    calldata_create: ObsCalldataCreate,
-    calldata_destroy: ObsCalldataDestroy,
     calldata_get_string: ObsCalldataGetString,
 }
 
@@ -151,8 +180,6 @@ impl ObsApi {
                 symbol(library, b"signal_handler_connect_ref\0")?
             },
             signal_handler_disconnect: unsafe { symbol(library, b"signal_handler_disconnect\0")? },
-            calldata_create: unsafe { symbol(library, b"calldata_create\0")? },
-            calldata_destroy: unsafe { symbol(library, b"calldata_destroy\0")? },
             calldata_get_string: unsafe { symbol(library, b"calldata_get_string\0")? },
         })
     }
@@ -1172,7 +1199,7 @@ impl ObsReplayBuffer {
         if proc_handler.is_null() {
             return Err("OBS replay buffer did not expose its procedure handler".to_owned());
         }
-        let calldata = unsafe { (self.api.calldata_create)() };
+        let calldata = unsafe { calldata_create() };
         if calldata.is_null() {
             return Err("could not allocate OBS replay path data".to_owned());
         }
@@ -1197,7 +1224,7 @@ impl ObsReplayBuffer {
             }
             Ok(PathBuf::from(path))
         })();
-        unsafe { (self.api.calldata_destroy)(calldata) };
+        unsafe { calldata_destroy(calldata) };
         result
     }
 
