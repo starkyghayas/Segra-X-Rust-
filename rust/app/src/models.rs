@@ -322,9 +322,18 @@ mod tests {
     #[test]
     fn time_span_uses_the_dotnet_constant_format() {
         assert_eq!(TimeSpan::ZERO.to_string(), "00:00:00");
-        assert_eq!(TimeSpan::from_ticks(15_000_000).to_string(), "00:00:01.5000000");
-        assert_eq!(TimeSpan::from_ticks(937_845_000_000).to_string(), "1.02:03:04.5000000");
-        assert_eq!(TimeSpan::from_ticks(-15_000_000).to_string(), "-00:00:01.5000000");
+        assert_eq!(
+            TimeSpan::from_ticks(15_000_000).to_string(),
+            "00:00:01.5000000"
+        );
+        assert_eq!(
+            TimeSpan::from_ticks(937_845_000_000).to_string(),
+            "1.02:03:04.5000000"
+        );
+        assert_eq!(
+            TimeSpan::from_ticks(-15_000_000).to_string(),
+            "-00:00:01.5000000"
+        );
     }
 
     #[test]
